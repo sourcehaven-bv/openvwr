@@ -63,6 +63,7 @@ class AvgResponsibleProcessingRecordFactory implements Factory
      *
      * @throws InvalidConfig
      * @throws Throwable
+     * @SuppressWarnings("PHPMD.ExcessiveMethodLength")
      */
     public function create(array $data, UuidInterface $organisationId): ?AvgResponsibleProcessingRecord
     {
