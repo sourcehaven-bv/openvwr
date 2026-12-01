@@ -105,7 +105,7 @@ jobs:
           vendor/bin/phpstan analyse --error-format=json > reports/phpstan.json
 
       - name: Phpmd
-        run: vendor/bin/phpmd app github ./phpmd.xml
+        run: vendor/bin/phpmd analyze app --format github --ruleset ./phpmd.xml
 
       - name: Phpunit
         run: php artisan test --parallel --coverage --min=100 --log-junit=reports/report-phpunit.xml --coverage-clover=reports/coverage-phpunit.xml
