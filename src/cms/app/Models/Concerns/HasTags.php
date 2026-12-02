@@ -22,6 +22,6 @@ trait HasTags
      */
     final public function tags(): MorphToMany
     {
-        return $this->morphToMany(Tag::class, 'taggable');
+        return $this->morphToMany(Tag::class, 'taggable')->orderBy('tags.name');
     }
 }
