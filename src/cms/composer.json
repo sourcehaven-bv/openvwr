@@ -162,6 +162,9 @@
             "php-http/discovery": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "phpstan/extension-installer": true
+        },
+        "audit": {
+            "ignore-abandoned": ["calebdw/larastan"]
         }
     },
     "minimum-stability": "stable",
