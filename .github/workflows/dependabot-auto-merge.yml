@@ -5,13 +5,16 @@ name: Dependabot Auto-Merge
 # merges once CI is green and a reviewer has approved. Majors get no
 # auto-merge and are merged by hand.
 #
-# pull_request_target runs this file from the base branch, so a PR cannot
-# change it. It never checks out or runs PR code.
+# It uses pull_request, because GitHub blocks pull_request_target on public
+# repositories by default. It runs only when Dependabot triggered the event,
+# and then only Dependabot secrets are available. It never checks out or
+# runs PR code.
 #
-# Auto-merge is enabled with the GitHub App token (APP_ID, APP_PRIVATE_KEY),
-# so the merge commit triggers the push workflows; GITHUB_TOKEN merges do not.
+# Auto-merge is enabled with the GitHub App token (APP_ID, APP_PRIVATE_KEY,
+# stored as Dependabot secrets), so the merge commit triggers the push
+# workflows; GITHUB_TOKEN merges do not.
 
-on: pull_request_target
+on: pull_request
 
 permissions:
   contents: read
@@ -20,7 +23,8 @@ permissions:
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
-    # Skip once a human pushes to the PR: fetch-metadata then refuses and fails.
+    # Skip once a human pushes to the PR: fetch-metadata then refuses and
+    # fails, and Dependabot secrets are not available.
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
     steps:
       - name: Fetch Dependabot metadata
