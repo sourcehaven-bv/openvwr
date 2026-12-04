@@ -42,7 +42,7 @@ class RelatedSnapshotSourceResourceTable
                 }
 
                 Assert::methodExists($source, 'trashed');
-                if ($source->trashed()) {
+                if ($source->trashed() === true) {
                     return null;
                 }
 
@@ -83,7 +83,7 @@ class RelatedSnapshotSourceResourceTable
                         }
 
                         Assert::methodExists($source, 'trashed');
-                        return !$source->trashed();
+                        return $source->trashed() !== true;
                     })
                     ->url(static function (RelatedSnapshotSource $relatedSnapshotSource): string {
                         return self::getRelatedSnapshotSourceUrl($relatedSnapshotSource);
