@@ -9,7 +9,7 @@
         "privacy",
         "gdpr"
     ],
-    "license": "MIT",
+    "license": "EUPL-1.2",
     "require": {
         "php": "^8.4",
         "ext-fileinfo": "*",
