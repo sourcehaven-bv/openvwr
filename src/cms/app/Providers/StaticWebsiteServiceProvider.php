@@ -56,7 +56,7 @@ class StaticWebsiteServiceProvider extends ServiceProvider
             ->give(self::STATIC_WEBSITE_FILESYSTEM);
         $this->app->when(HugoStaticWebsiteGenerator::class)
             ->needs('$baseUrl')
-            ->give(static fn (): string => Config::string('static-website.base_url'));
+            ->giveConfig('static-website.base_url');
         $this->app->when(HugoStaticWebsiteGenerator::class)
             ->needs('$hugoContentFolder')
             ->giveConfig('static-website.hugo_content_folder');

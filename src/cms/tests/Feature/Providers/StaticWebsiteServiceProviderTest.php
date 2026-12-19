@@ -5,13 +5,11 @@ declare(strict_types=1);
 use App\Services\StaticWebsite\HugoStaticWebsiteGenerator;
 use App\Services\StaticWebsite\StaticWebsiteCheckService;
 
-it('reports a missing base url as a config error when resolving the generator', function (): void {
+it('leaves missing base url validation to the Hugo build', function (): void {
     config()->set('static-website.base_url', null);
 
-    $this->expectException(InvalidArgumentException::class);
-    $this->expectExceptionMessage('static-website.base_url');
-
-    app()->make(HugoStaticWebsiteGenerator::class);
+    expect(app()->make(HugoStaticWebsiteGenerator::class))
+        ->toBeInstanceOf(HugoStaticWebsiteGenerator::class);
 });
 
 it('reports a missing check base url as a config error when resolving the check service', function (): void {
