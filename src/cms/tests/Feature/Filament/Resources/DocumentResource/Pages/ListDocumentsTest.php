@@ -13,7 +13,12 @@ it('loads the list page', function (): void {
         ->count(5)
         ->create();
 
-    $this->asFilamentOrganisationUser($organisation)
+    $table = $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ListDocuments::class)
-        ->assertCanSeeTableRecords($document);
+        ->assertCanSeeTableRecords($document)
+        ->instance()
+        ->getTable();
+
+    $types = $table->getFilter('type')->getRelationshipQuery()->get();
+    expect($types->pluck('organisation_id')->unique()->all())->toEqual([$organisation->id]);
 });

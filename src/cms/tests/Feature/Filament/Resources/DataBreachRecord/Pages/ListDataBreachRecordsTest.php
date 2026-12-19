@@ -16,9 +16,13 @@ it('loads the list page', function (): void {
         ->count(5)
         ->create();
 
-    $this->asFilamentOrganisationUser($organisation)
+    $table = $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ListDataBreachRecords::class)
-        ->assertCanSeeTableRecords($dataBreachRecords);
+        ->assertCanSeeTableRecords($dataBreachRecords)
+        ->instance()
+        ->getTable();
+
+    expect($table->getFilter('state')->getOptions())->toHaveKey('reported');
 });
 
 it('loads the page with all layouts', function (RegisterLayout $registerLayout): void {

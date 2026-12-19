@@ -44,6 +44,9 @@ it('labels the selected labels with their colour', function (): void {
     $tagsInput->container(FilamentTestHelper::createTestForm()->model(AvgResponsibleProcessingRecord::class));
     $tagsInput->state([$tag->id->toString()]);
 
+    $options = $tagsInput->getOptions();
+    expect($options[__('general.picker_recent')][$tag->id->toString()])->toContain($tag->name);
+
     $labels = $tagsInput->getOptionLabels();
 
     expect($labels)->toHaveKey($tag->id->toString())

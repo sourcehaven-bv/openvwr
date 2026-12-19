@@ -170,15 +170,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method actions\(\) of class Filament\\Tables\\Table\:
-				Use `recordActions\(\)` instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: app/Filament/RelationManagers/SnapshotsRelationManager.php
-
-		-
-			message: '''
 				#^Call to method content\(\) of deprecated class Filament\\Forms\\Components\\Placeholder\:
 				Use `TextEntry` with the `state\(\)` method instead\.$#
 			'''
