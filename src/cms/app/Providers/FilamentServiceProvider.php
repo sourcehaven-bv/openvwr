@@ -9,19 +9,17 @@ use App\Facades\Authentication;
 use App\Filament\LabelColorPalette;
 use App\Filament\NavigationGroups\NavigationGroup;
 use App\Filament\OnePageLayoutRenderHooks;
-use App\Filament\Pages\DevLogin;
-use App\Filament\Pages\Login;
+use App\Filament\Pages\Manual\Handleiding;
 use App\Filament\Pages\Profile;
 use App\Filament\SimpleAvatarProvider;
 use App\Http\Controllers\HealthController;
-use App\Http\Middleware\EnforceOneTimePassword;
 use App\Http\Middleware\IPAllowFilter;
 use App\Models\Organisation;
+use App\Services\Authentication\AuthenticationStrategy;
 use App\Services\Authentication\AuthenticationStrategyFactory;
 use Exception;
 use Filament\Facades\Filament;
 use Filament\FontProviders\LocalFontProvider;
-use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
@@ -33,6 +31,7 @@ use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentColor;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -42,6 +41,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route as RouteFacade;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Illuminate\View\View;
 use Spatie\Csp\AddCspHeaders;
@@ -49,6 +49,7 @@ use Webmozart\Assert\Assert;
 
 use function __;
 use function abort;
+use function app;
 use function app_path;
 use function asset;
 use function base_path;
@@ -106,42 +107,81 @@ class FilamentServiceProvider extends PanelProvider
     }
 
     /**
-     * The login page for the active auth driver. Under `dev` this is the
-     * credential-free user picker, which is why it is selected here rather than
-     * registered unconditionally — a page that bypasses authentication should not
-     * exist on the panel at all unless that driver is deliberately in use.
+     * The panel's login page, or null when this driver has none.
      *
-     * @return class-string
+     * Both this and the auth middleware come from the active strategy rather
+     * than a match here: "how is a request gated" and "how is identity
+     * established" are one decision, and splitting them across two files is how
+     * they drift apart.
+     *
+     * @return class-string|null
      */
-    private function loginPage(): string
+    private function loginPage(): ?string
     {
-        return $this->authDriver() === AuthenticationStrategyFactory::DRIVER_DEV
-            ? DevLogin::class
-            : Login::class;
+        return $this->strategy()->loginPage();
+    }
+
+    /** @return array<int, class-string> */
+    private function authMiddleware(): array
+    {
+        return $this->strategy()->panelMiddleware();
+    }
+
+    private function strategy(): AuthenticationStrategy
+    {
+        return app(AuthenticationStrategy::class);
     }
 
     /**
-     * Auth middleware for the active driver. The dev driver skips the OTP gate:
-     * it is a credential-free login, so a second factor on top would be theatre,
-     * and enrolling one would block every local login behind an authenticator app.
+     * The brand lockup shown in the sidebar header and above the login card.
      *
-     * @return array<int, class-string>
+     * Rendered to an Htmlable rather than passed as an image path: a path
+     * renders the bare mark, and the top-left needs the wordmark beside it to
+     * name the application. Filament only skips its own <img> wrapper for
+     * Htmlable, so the view is rendered here rather than returned.
      */
-    private function authMiddleware(): array
+    private function brandLogo(): Htmlable
     {
-        if ($this->authDriver() === AuthenticationStrategyFactory::DRIVER_DEV) {
-            return [Authenticate::class];
-        }
-
-        return [
-            Authenticate::class,
-            EnforceOneTimePassword::class,
-        ];
+        return new HtmlString(view('filament.brand.logo')->render());
     }
 
-    private function authDriver(): string
+    /**
+     * Under pratique the proxy selects the organisation, so switching goes
+     * through its picker. rd=/ lands on the newly selected one.
+     */
+    private function switchOrganisationMenuItem(): MenuItem
     {
-        return Config::string('auth.driver', AuthenticationStrategyFactory::DRIVER_BUILTIN);
+        return MenuItem::make()
+            ->label(static fn (): string => __('user.switch_organisation'))
+            ->icon('heroicon-o-arrows-right-left')
+            ->url(static fn (): string => Config::string('auth.pratique.select_tenant_url') . '?rd=%2F')
+            ->visible(static fn (): bool => Config::string('auth.driver') === AuthenticationStrategyFactory::DRIVER_PRATIQUE);
+    }
+
+    /**
+     * The manual, which lives in the panel itself so it can follow the same
+     * feature flags as the rest of the interface.
+     */
+    private function manualMenuItem(): MenuItem
+    {
+        return MenuItem::make()
+            ->url(static function (): string {
+                $panel = Filament::getCurrentPanel();
+                Assert::isInstanceOf($panel, Panel::class);
+
+                $route = request()->route();
+                Assert::isInstanceOf($route, Route::class);
+
+                try {
+                    $tenant = Organisation::where(['slug' => $route->parameter('tenant')])->firstOrFail();
+                } catch (ModelNotFoundException) {
+                    abort(404);
+                }
+
+                return Handleiding::getUrl(panel: $panel->getId(), tenant: $tenant);
+            })
+            ->icon('heroicon-o-book-open')
+            ->label(__('general.manual'));
     }
 
     /**
@@ -154,6 +194,11 @@ class FilamentServiceProvider extends PanelProvider
             ->id('admin')
             ->path('/')
             ->font('Inter', asset('fonts/inter.css'), LocalFontProvider::class)
+            ->brandName(Config::string('app.name'))
+            ->brandLogo($this->brandLogo(...))
+            // Filament boxes the logo at this height; the default 1.5rem would
+            // clip the mark.
+            ->brandLogoHeight('2rem')
             ->login($this->loginPage())
             ->profile(Profile::class)
             ->routes(static function (): void {
@@ -190,6 +235,7 @@ class FilamentServiceProvider extends PanelProvider
             ->tenantMenu(static function (): bool {
                 return Authentication::user()->organisations->count() > 1;
             })
+            ->tenantMenuItems(['switch' => $this->switchOrganisationMenuItem()])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
@@ -229,10 +275,7 @@ class FilamentServiceProvider extends PanelProvider
 
                         return Profile::getUrl(panel: $panel->getId(), tenant: $tenant);
                     }),
-                'manual' => MenuItem::make()
-                    ->url(asset('pdf/openvwr_handleiding.pdf'), true)
-                    ->icon('heroicon-o-document-check')
-                    ->label(__('general.manual')),
+                'manual' => $this->manualMenuItem(),
             ])
             ->maxContentWidth('screen-2xl')
             ->sidebarWidth('25rem')
