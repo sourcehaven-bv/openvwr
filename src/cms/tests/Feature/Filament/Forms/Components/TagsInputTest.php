@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\Authorization\Permission;
 use App\Enums\LabelColor;
 use App\Filament\Forms\Components\TagsInput;
+use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Tag;
 use Tests\Helpers\FilamentTestHelper;
 use Tests\Helpers\Model\OrganisationTestHelper;
@@ -40,8 +41,11 @@ it('labels the selected labels with their colour', function (): void {
     $tag = Tag::factory()->for($organisation)->create(['color' => LabelColor::PURPLE]);
 
     $tagsInput = TagsInput::make();
-    $tagsInput->container(FilamentTestHelper::createTestForm());
+    $tagsInput->container(FilamentTestHelper::createTestForm()->model(AvgResponsibleProcessingRecord::class));
     $tagsInput->state([$tag->id->toString()]);
+
+    $options = $tagsInput->getOptions();
+    expect($options[__('general.picker_recent')][$tag->id->toString()])->toContain($tag->name);
 
     $labels = $tagsInput->getOptionLabels();
 
@@ -56,7 +60,7 @@ it('labels nothing when no labels are selected', function (): void {
     $this->withFilamentSession($user, $organisation);
 
     $tagsInput = TagsInput::make();
-    $tagsInput->container(FilamentTestHelper::createTestForm());
+    $tagsInput->container(FilamentTestHelper::createTestForm()->model(AvgResponsibleProcessingRecord::class));
     $tagsInput->state([]);
 
     expect($tagsInput->getOptionLabels())->toBe([]);
@@ -65,12 +69,12 @@ it('labels nothing when no labels are selected', function (): void {
 it('does not label selected labels from another organisation', function (): void {
     $organisation = OrganisationTestHelper::create();
     $user = UserTestHelper::createForOrganisation($organisation);
-    $this->withFilamentSession($user, $organisation);
-
     $otherTag = Tag::factory()->create();
 
+    $this->withFilamentSession($user, $organisation);
+
     $tagsInput = TagsInput::make();
-    $tagsInput->container(FilamentTestHelper::createTestForm());
+    $tagsInput->container(FilamentTestHelper::createTestForm()->model(AvgResponsibleProcessingRecord::class));
     $tagsInput->state([$otherTag->id->toString()]);
 
     expect($tagsInput->getOptionLabels())->toBe([]);

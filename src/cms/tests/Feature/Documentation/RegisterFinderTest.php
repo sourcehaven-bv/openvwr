@@ -103,3 +103,7 @@ it('accepts registers from more than one navigation group', function (): void {
         ->toContain(AvgResponsibleProcessingRecordResource::class)
         ->toContain(DocumentResource::class);
 });
+
+it('rejects an unknown panel', function (): void {
+    $this->finder->find('unknown');
+})->throws(RuntimeException::class, 'Unknown panel: unknown');

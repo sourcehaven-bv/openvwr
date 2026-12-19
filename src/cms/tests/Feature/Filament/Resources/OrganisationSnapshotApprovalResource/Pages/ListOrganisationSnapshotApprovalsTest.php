@@ -28,9 +28,14 @@ it('loads the list page', function (): void {
             return $snapshotApproval->snapshot;
         });
 
-    $this->asFilamentOrganisationUser($organisation)
+    $table = $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ListOrganisationSnapshotApprovalItems::class)
-        ->assertCanSeeTableRecords($snapshots);
+        ->assertCanSeeTableRecords($snapshots)
+        ->instance()
+        ->getTable();
+
+    expect($table->getFilter('snapshot_source_type')->getOptions())->toHaveKey($snapshots->first()->snapshot_source_type)
+        ->and($table->getFilter('state')->getOptions())->toHaveKey(Approved::$name);
 });
 
 it('loads correct list of items in all tabs', function (string $activeTab, int $assertCount): void {

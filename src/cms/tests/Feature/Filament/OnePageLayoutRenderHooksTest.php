@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Enums\RegisterLayout;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
 
@@ -42,4 +44,10 @@ it('does not wrap the create page when the stepwise layout is selected', functio
         ->get(AvgResponsibleProcessingRecordResource::getUrl('create'))
         ->assertOk()
         ->assertDontSee('onepage-layout', escape: false);
+});
+
+it('skips the layout when the session has no authenticated user', function (): void {
+    $html = FilamentView::renderHook(PanelsRenderHook::PAGE_HEADER_WIDGETS_AFTER);
+
+    expect($html->toHtml())->not->toContain('onepage-layout');
 });

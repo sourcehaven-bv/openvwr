@@ -14,8 +14,8 @@ use App\Filament\Resources\SnapshotResource\SnapshotResourceTable;
 use App\Models\Contracts\SnapshotSource;
 use App\Models\Snapshot;
 use App\Models\States\Snapshot\Concept;
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Tables\Actions\Action;
 use Filament\Tables\Table;
 use Livewire\Attributes\On;
 use Livewire\Features\SupportEvents\Event;
@@ -44,7 +44,7 @@ class SnapshotsRelationManager extends RelationManager
             // the edit page this hands the row straight to the header action, which is
             // the button itself and not a copy of it. Anywhere else — the view page —
             // there is no form to save, so the row links to the page that has one.
-            ->actions([
+            ->pushRecordActions([
                 Action::make('snapshot_submit_for_review')
                     ->label(__('snapshot.submit_for_review'))
                     ->icon('heroicon-o-paper-airplane')

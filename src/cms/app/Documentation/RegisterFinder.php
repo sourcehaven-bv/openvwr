@@ -14,7 +14,6 @@ use function __;
 use function array_search;
 use function in_array;
 use function is_string;
-use function sprintf;
 use function usort;
 
 use const PHP_INT_MAX;
@@ -34,14 +33,8 @@ class RegisterFinder
     public function find(mixed $panelId = null): array
     {
         $panel = is_string($panelId) && $panelId !== ''
-            ? Filament::getPanel($panelId)
+            ? Filament::getPanel($panelId) ?? throw new RuntimeException('Unknown panel: ' . $panelId)
             : Filament::getDefaultPanel();
-
-        // Filament falls back to the default panel for an unknown id, so a typo
-        // in --panel would silently document the wrong thing.
-        if (is_string($panelId) && $panelId !== '' && $panel->getId() !== $panelId) {
-            throw new RuntimeException(sprintf('Unknown Filament panel "%s".', $panelId));
-        }
 
         $groups = $this->navigationGroups();
 

@@ -36,10 +36,15 @@ it('loads the list items', function (): void {
         return $snapshotApproval->snapshot;
     });
 
-    $this->asFilamentUser($user)
+    $table = $this->asFilamentUser($user)
         ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class)
         ->set('activeTab', ListPersonalSnapshotApprovalItems::TAB_ID_ALL)
-        ->assertCanSeeTableRecords($snapshots);
+        ->assertCanSeeTableRecords($snapshots)
+        ->instance()
+        ->getTable();
+
+    expect($table->getFilter('snapshot_source_type')->getOptions())->toHaveKey($snapshots->first()->snapshot_source_type)
+        ->and($table->getFilter('state')->getOptions())->toHaveKey(Approved::$name);
 });
 
 it('loads correct list of items in all tabs', function (string $activeTab, int $assertCount): void {
