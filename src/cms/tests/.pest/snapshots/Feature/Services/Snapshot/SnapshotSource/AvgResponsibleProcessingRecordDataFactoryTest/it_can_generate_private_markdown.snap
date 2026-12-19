@@ -37,9 +37,13 @@
 - **Toelichting besluitvorming**: -
 - **Toelichting belang en gevolgen**: -
 
-## Systemen / Applicaties
+## Systemen en algoritmes
 
 <!--- #App\Models\System# --->
+
+- **Heeft algoritmes**: nee
+
+<!--- #App\Models\Algorithm\AlgorithmRecord# --->
 
 ## Beveiliging
 
@@ -86,3 +90,4 @@
 ## Publiceren
 
 - **Publiceer vanaf**: 24-05-2012 02:00
+- **Uitleg voor inwoners**: Ut enim ad minim veniam\.

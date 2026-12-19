@@ -16,6 +16,9 @@ class WpgProcessingRecordExporter extends Exporter
 {
     protected static ?string $model = WpgProcessingRecord::class;
 
+    /**
+     * @SuppressWarnings("PHPMD.ExcessiveMethodLength")
+     */
     public static function getColumns(): array
     {
         return [
@@ -25,11 +28,13 @@ class WpgProcessingRecordExporter extends Exporter
             ExportColumn::make('organisation.responsibleLegalEntity.name')
                 ->label(__('responsible_legal_entity.model_singular')),
             ExportColumn::make('entityNumber.number')
-                ->label(__('wpg_processing_record.number')),
+                ->label(__('processing_record.number')),
             ExportColumn::make('wpgProcessingRecordService.name')
                 ->label(__('wpg_processing_record_service.model_singular')),
             ExportColumn::make('name')
                 ->label(__('processing_record.name')),
+            ExportColumn::make('tags.name')
+                ->label(__('tag.model_plural')),
             ExportColumn::make('data_collection_source')
                 ->label(__('general.data_collection_source')),
             ExportColumn::make('review_at')
@@ -44,8 +49,7 @@ class WpgProcessingRecordExporter extends Exporter
             // verwerker
             ExportColumn::make('has_processors')
                 ->label(__('wpg_processing_record.has_processors')),
-            ExportColumn::make('processors.name')
-                ->label(__('processor.model_plural')),
+            ...self::processorAndContactColumns(),
 
             // ontvanger
             ExportColumn::make('article_15')
@@ -60,15 +64,15 @@ class WpgProcessingRecordExporter extends Exporter
                 ->label(__('wpg_processing_record.article_17')),
             ExportColumn::make('article_19')
                 ->label(__('wpg_processing_record.article_19')),
-            ExportColumn::make('article_19')
-                ->label(__('wpg_processing_record.article_19')),
+            ExportColumn::make('article_18')
+                ->label(__('wpg_processing_record.article_18')),
             ExportColumn::make('article_20')
                 ->label(__('wpg_processing_record.article_20')),
             ExportColumn::make('article_22')
                 ->label(__('wpg_processing_record.article_22')),
             ExportColumn::make('article_23')
                 ->label(__('wpg_processing_record.article_23')),
-            ExportColumn::make('article_23')
+            ExportColumn::make('article_24')
                 ->label(__('wpg_processing_record.article_24')),
             ExportColumn::make('explanation_provisioning')
                 ->label(__('wpg_processing_record.explanation_provisioning')),
@@ -113,11 +117,16 @@ class WpgProcessingRecordExporter extends Exporter
             ExportColumn::make('systems.name')
                 ->label(__('system.model_plural')),
 
+            ExportColumn::make('has_algorithms')
+                ->label(__('wpg_processing_record.has_algorithms')),
+            ExportColumn::make('algorithmRecords.name')
+                ->label(__('algorithm_record.model_plural')),
+            ExportColumn::make('dataBreachRecords.name')
+                ->label(__('data_breach_record.model_plural')),
+
             // beveiliging
             ExportColumn::make('has_security')
                 ->label(__('wpg_processing_record.has_security')),
-            ExportColumn::make('security')
-                ->label(__('wpg_processing_record.security')),
             ExportColumn::make('measures_implemented')
                 ->label(__('processor.measures_implemented')),
             ExportColumn::make('other_measures')
@@ -136,12 +145,9 @@ class WpgProcessingRecordExporter extends Exporter
             // contactpersoon
             ExportColumn::make('users.name')
                 ->label(__('contact_person.form_title_users')),
-            ExportColumn::make('contactPersons.name')
-                ->label(__('contact_person.form_title_contact_persons')),
 
             // opmerkingen
-            ExportColumn::make('remarks')
-                ->label(__('remark.model_plural')),
+            ...self::noteColumns(),
 
             // categorieën betrokkenen
             ExportColumn::make('suspects')
@@ -150,7 +156,7 @@ class WpgProcessingRecordExporter extends Exporter
                 ->label(__('wpg_processing_record.victims')),
             ExportColumn::make('convicts')
                 ->label(__('wpg_processing_record.convicts')),
-            ExportColumn::make('police_sexual_life')
+            ExportColumn::make('police_justice')
                 ->label(__('wpg_processing_record.police_justice')),
             ExportColumn::make('third_parties')
                 ->label(__('wpg_processing_record.third_parties')),
@@ -158,9 +164,7 @@ class WpgProcessingRecordExporter extends Exporter
                 ->label(__('wpg_processing_record.third_party_explanation')),
 
             // documenten
-            ExportColumn::make('document_count')
-                ->label(__('document.model_plural'))
-                ->counts('documents'),
+            ...self::getDocumentColumns(),
 
             // overig
             ExportColumn::make('created_at')

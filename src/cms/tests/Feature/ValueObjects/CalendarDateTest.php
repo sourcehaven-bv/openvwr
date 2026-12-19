@@ -53,8 +53,12 @@ it('can compare equal dates', function (): void {
 });
 
 it('can compare equal dates of not equal', function (): void {
-    $date1 = CalendarDate::createFromFormat('Y-m-d', fake()->date());
-    $date2 = CalendarDate::createFromFormat('Y-m-d', fake()->unique()->date());
+    // Vaste, gegarandeerd verschillende datums. Eerder stond hier
+    // fake()->date() naast fake()->unique()->date(); unique() ontdubbelt alleen
+    // binnen zijn eigen reeks en kent de waarde van de eerste generator niet, dus
+    // die twee konden dezelfde datum opleveren en de test viel willekeurig om.
+    $date1 = CalendarDate::createFromFormat('Y-m-d', '2020-01-01');
+    $date2 = CalendarDate::createFromFormat('Y-m-d', '2021-06-15');
 
     $this->assertFalse($date1->equalTo($date2));
 });
@@ -121,5 +125,20 @@ it('can return today', function (): void {
     $timezone = fake()->timezone();
     $today = CalendarDate::instance(CarbonImmutable::now($timezone));
 
-    $this->assertEquals(CarbonImmutable::now($timezone)->utc()->format('Y-m-d'), $today->format('Y-m-d'));
+    $this->assertEquals(CarbonImmutable::now($timezone)->format('Y-m-d'), $today->format('Y-m-d'));
+});
+
+it('keeps the local day just after midnight ahead of UTC', function (): void {
+    // 00:30 in Amsterdam (CEST) is still 22:30 on the previous day in UTC.
+    $afterMidnight = CarbonImmutable::create(2026, 10, 21, 0, 30, 0, 'Europe/Amsterdam');
+
+    $this->assertEquals('2026-10-21', CalendarDate::instance($afterMidnight)->format('Y-m-d'));
+    $this->assertEquals('2027-04-21', CalendarDate::instance($afterMidnight)->addMonths(6)->format('Y-m-d'));
+});
+
+it('keeps the local day late in the evening behind UTC', function (): void {
+    // 21:00 in New York (EDT) is already 01:00 on the next day in UTC.
+    $lateEvening = CarbonImmutable::create(2026, 10, 20, 21, 0, 0, 'America/New_York');
+
+    $this->assertEquals('2026-10-20', CalendarDate::instance($lateEvening)->format('Y-m-d'));
 });

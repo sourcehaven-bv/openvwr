@@ -11,6 +11,7 @@ use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgR
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecordService;
 use App\Models\EntityNumber;
+use App\Models\PublicWebsiteTree;
 use App\Models\Snapshot;
 use App\Models\States\Snapshot\Established;
 use App\Models\StaticWebsiteCheck;
@@ -39,7 +40,7 @@ it('loads the edit page with all layouts', function (RegisterLayout $registerLay
         ->assertSuccessful();
 })->with(RegisterLayout::cases());
 
-it('can create a snapshot', function (): void {
+it('creates a concept snapshot when saved', function (): void {
     $organisation = OrganisationTestHelper::create();
     $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
         ->recycle($organisation)
@@ -51,8 +52,8 @@ it('can create a snapshot', function (): void {
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, ['record' => $avgResponsibleProcessingRecord->id])
-        ->callAction('snapshot_create')
-        ->assertNotified(__('snapshot.created'))
+        ->call('save')
+        ->assertHasNoFormErrors()
         ->assertDispatched(SnapshotsRelationManager::REFRESH_TABLE_EVENT);
 
     expect($avgResponsibleProcessingRecord->refresh()->snapshots->count())
@@ -267,16 +268,21 @@ it('shows current state as not published', function (): void {
         ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
             'record' => $avgResponsibleProcessingRecord->getRouteKey(),
         ])
-        ->assertSee(__('static_website.public_from_section.public_state_not_public'));
+        ->assertSee(__('static_website.publication_state.not_no_established_version.label'));
 });
 
 it('shows the data of the publications when the record is published', function (): void {
     $organisation = OrganisationTestHelper::create();
+    PublicWebsiteTree::factory()
+        ->for($organisation)
+        ->create(['parent_id' => null, 'public_from' => '2020-01-01']);
     $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['public_from' => '2020-01-01 00:00:00']);
     $snapshot = Snapshot::factory()
         ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->recycle($organisation)
+        ->withSnapshotData(['forPublicWebsite' => true])
         ->create([
             'state' => Established::class,
         ]);
@@ -301,11 +307,15 @@ it('shows the data of the publications when the record is published', function (
         ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
             'record' => $avgResponsibleProcessingRecord->getRouteKey(),
         ])
-        ->assertSee(__('static_website.public_from_section.public_state_public'))
-        ->assertSee(__('static_website.public_from_section.public_history_since', ['start' => '01-03-2020 00:00']))
+        ->assertSee(__('static_website.publication_state.published.label'))
+        ->assertSee(__('static_website.public_from_section.public_history_since', [
+            'version' => (string) $snapshot->version,
+            'start' => '01-03-2020 01:00',
+        ]))
         ->assertSee(__('static_website.public_from_section.public_history_from_to', [
-            'start' => '01-01-2020 00:00',
-            'end' => '01-02-2020 00:00',
+            'version' => (string) $snapshot->version,
+            'start' => '01-01-2020 01:00',
+            'end' => '01-02-2020 01:00',
         ]));
 });
 
@@ -351,7 +361,9 @@ it('does not show a parent record from another organisation', function (): void 
         });
 });
 
-it('does not create a snapshot on unsaved changes', function (): void {
+// The concept follows the saved record, never the unsaved form: a change that was
+// typed but not saved must not end up in the version.
+it('does not put unsaved changes in the concept snapshot', function (): void {
     $organisation = OrganisationTestHelper::create();
     $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
         ->recycle($organisation)
@@ -364,10 +376,10 @@ it('does not create a snapshot on unsaved changes', function (): void {
         ])
         ->fillForm([
             'name' => 'unsaved change',
-        ])
-        ->callAction('snapshot_create')
-        ->assertNotified(__('snapshot.unsaved_changes'))
-        ->assertNotNotified(__('snapshot.created'));
+        ]);
+
+    expect($avgResponsibleProcessingRecord->refresh()->snapshots)
+        ->toHaveCount(0);
 });
 
 it('can be attached to a tag', function (): void {

@@ -18,6 +18,7 @@ lokaal draaien, zie [object_storage.md](object_storage.md).
 | Extensies  | —      | `pdo_pgsql`, `fileinfo`, `sockets`, `zip`              |
 | PostgreSQL | 15     | Gelijk aan `postgres:15` uit docker-compose            |
 | Node       | LTS    | Voor `npm run build`                                   |
+| Process Compose | —  | Optioneel; draait alle processen samen, zie hieronder  |
 
 Op macOS met Homebrew:
 
@@ -35,11 +36,14 @@ assets en vult de database met testdata:
 just setup-native
 ```
 
-Het script is idempotent: het slaat over wat er al is, en laat een bestaande
-`.env` ongemoeid. Daarna:
+Het script is idempotent: het slaat over wat er al is. De native setup heeft
+een eigen omgevingsbestand, `src/cms/.env.native`; een Docker-`.env` op dezelfde
+machine blijft ongemoeid en de twee setups kunnen naast elkaar bestaan. Alle
+`just *-native`-commando's lezen `.env.native` (en vallen terug op `.env` als
+dat bestand er niet is). Daarna:
 
 ```bash
-just dev-native          # start op http://127.0.0.1:8000
+just dev                 # start alle processen op http://127.0.0.1:8000
 just dev-native-login    # print een magic link om in te loggen
 ```
 
@@ -50,15 +54,52 @@ Verdere commando's:
 | `just setup-native` | Volledige setup vanaf niets |
 | `just setup-native-object-storage` | Idem, plus minio en een `.env` op objectopslag |
 | `just doctor-native` | Controleert de omgeving en meldt wat ontbreekt |
-| `just dev-native [port]` | Start de applicatie (standaard poort 8000) |
+| `just dev` | Start alle processen samen (zie hieronder) |
+| `just dev-native [port]` | Start alleen de applicatie (standaard poort 8000) |
 | `just dev-native-login [email]` | Magic link (standaard `admin@example.com`) |
 | `just dev-native-reset` | Database opnieuw opbouwen en seeden |
 | `just test-native [args]` | Testsuite draaien met PHP 8.4 |
 | `just minio-native-up` / `-down` | Start of stopt minio als brew-service |
 
+## Alle processen tegelijk (Process Compose)
+
+De applicatie heeft lokaal drie processen nodig: de webserver, de
+queue-worker (`QUEUE_CONNECTION=database`, dus zonder worker blijven exports
+hangen) en Vite voor hot reload. Met de losse recipes kost dat drie terminals.
+[Process Compose](https://github.com/F1bonacc1/process-compose) draait ze samen
+in één scherm:
+
+```bash
+brew install f1bonacc1/tap/process-compose
+just dev
+```
+
+Dat opent een TUI met een regel per proces: pijltjes om te selecteren, `F5` voor
+de logs, `F7`/`F9` om een proces te stoppen of te starten, `F10` om alles af te
+sluiten. De configuratie staat in [`process-compose.yaml`](../process-compose.yaml).
+
+| Commando | Doet |
+|---|---|
+| `just dev` | Start alles in de TUI |
+| `just dev-detached` | Start alles op de achtergrond |
+| `just dev-attach` | Hang de TUI aan een draaiende instantie |
+| `just dev-stop` | Stopt alle processen |
+| `just dev-status` | Toont wat draait en of de applicatie `Ready` is |
+| `just dev-logs-process <naam>` | Volgt de uitvoer van één proces |
+| `just dev-restart <naam>` | Herstart één proces, bijvoorbeeld na `composer install` |
+
+De procesnamen zijn `serve`, `queue` en `vite`. PostgreSQL en minio draaien
+hierbuiten als brew-services: die hebben een eigen levensduur en moeten een
+herstart van de applicatie overleven. `postgres-ready` controleert daarom alleen
+of de database bereikbaar is, en stopt met de brew-opdracht die dat oplost als
+dat niet zo is; `serve` en `queue` wachten daarop.
+
 Werkt er iets niet, draai dan `just doctor-native`: die controleert PHP-versie
-en -extensies, de tools, beide databases, `.env`, `APP_KEY`, dependencies en de
-gebouwde assets, en noemt per probleem het commando dat het oplost.
+en -extensies, de tools, beide databases, `.env.native`, `APP_KEY`, dependencies
+en de gebouwde assets, en noemt per probleem het commando dat het oplost.
+
+Meldt `just dev-native-login` "could not translate host name pgsql", dan las het
+commando de Docker-`.env`: draai `just setup-native`, dat maakt `.env.native` aan.
 
 De vier vereiste extensies (`pdo_pgsql`, `fileinfo`, `sockets`, `zip`) zitten
 ingebouwd in Homebrew's `php@8.4` — ontbreekt er één, dan wijst dat op een
@@ -78,9 +119,11 @@ PHP=$(brew --prefix php@8.4)/bin/php
 psql -h 127.0.0.1 -d postgres -c "CREATE ROLE sail LOGIN PASSWORD 'password' SUPERUSER;"
 psql -h 127.0.0.1 -d postgres -c "CREATE DATABASE openvwr_local OWNER sail;"
 
-# 2. Environment
-cp .env.nodocker.example .env
-$PHP artisan key:generate   # vóór het seeden, zie waarschuwing hieronder
+# 2. Environment (eigen bestand, naast een eventuele Docker-.env)
+cp .env.nodocker.example .env.native
+set -a; source .env.native; set +a          # artisan leest de variabelen uit de shell
+sed -i '' "s|^APP_KEY=.*|APP_KEY=$($PHP artisan key:generate --show)|" .env.native
+set -a; source .env.native; set +a          # vóór het seeden, zie waarschuwing hieronder
 
 # 3. Dependencies en assets
 $PHP $(command -v composer) install
@@ -107,7 +150,7 @@ De applicatie draait nu op <http://127.0.0.1:8000>.
 
 ## Wat wijkt af van de Docker-setup
 
-| Sail-service | Lokaal alternatief          | Sleutel in `.env.nodocker.example` |
+| Sail-service | Lokaal alternatief          | Sleutel in `.env.native`           |
 |--------------|-----------------------------|------------------------------------|
 | `pgsql`      | Lokale PostgreSQL           | `DB_HOST=127.0.0.1`                |
 | `clamav`     | Fake virusscanner           | `VIRUSSCANNER_DEFAULT=fake`        |
@@ -141,8 +184,8 @@ screenshots, niet als vervanging van de Docker-omgeving:
 
 - Versies van PHP en PostgreSQL kunnen afwijken van de containers, waardoor
   lokaal gedrag niet gegarandeerd gelijk is aan CI of productie.
-- `QUEUE_CONNECTION=sync` verwerkt jobs synchroon. Zodra het project een echte
-  queue-driver gebruikt, worden jobs lokaal niet meer verwerkt zonder worker.
+- `QUEUE_CONNECTION=database` vereist een draaiende worker: zonder `just dev`
+  (of `just dev-native-queue`) blijven jobs zoals exports in de wachtrij staan.
 - Virusscanning en objectopslag worden niet echt getest.
 - De vier `HugoStaticWebsiteGenerator`-tests falen zonder het `hugo`-binary
   (`brew install hugo`). De rest van de suite slaagt native.

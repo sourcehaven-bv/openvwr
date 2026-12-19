@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace App\Observers;
 
 use App\Models\Wpg\WpgProcessingRecord;
+use App\Observers\Concerns\DetachesSharedRecords;
 
 class WpgProcessingRecordObserver
 {
+    use DetachesSharedRecords;
+
     public function saving(WpgProcessingRecord $wpgProcessingRecord): void
     {
         $this->resetProcessors($wpgProcessingRecord);
         $this->resetReceivers($wpgProcessingRecord);
         $this->resetDecisionMaking($wpgProcessingRecord);
         $this->resetSystems($wpgProcessingRecord);
+        $this->resetAlgorithms($wpgProcessingRecord);
         $this->resetSecurity($wpgProcessingRecord);
         $this->resetCategoriesInvolved($wpgProcessingRecord);
     }
@@ -21,7 +25,7 @@ class WpgProcessingRecordObserver
     private function resetProcessors(WpgProcessingRecord $wpgProcessingRecord): void
     {
         if ($wpgProcessingRecord->has_processors === false) {
-            $wpgProcessingRecord->processors()->delete();
+            $this->detachShared($wpgProcessingRecord, $wpgProcessingRecord->processors());
         }
     }
 
@@ -40,10 +44,17 @@ class WpgProcessingRecordObserver
         }
     }
 
+    private function resetAlgorithms(WpgProcessingRecord $wpgProcessingRecord): void
+    {
+        if ($wpgProcessingRecord->has_algorithms === false) {
+            $this->detachShared($wpgProcessingRecord, $wpgProcessingRecord->algorithmRecords());
+        }
+    }
+
     private function resetSystems(WpgProcessingRecord $wpgProcessingRecord): void
     {
         if ($wpgProcessingRecord->has_systems === false) {
-            $wpgProcessingRecord->systems()->delete();
+            $this->detachShared($wpgProcessingRecord, $wpgProcessingRecord->systems());
         }
     }
 

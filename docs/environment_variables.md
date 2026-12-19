@@ -30,6 +30,8 @@ not set.
 - `VIRUSSCANNER_DEFAULT` default virus-scanner (default: `clamav`)
 - `VIRUSSCANNER_SOCKET` socket for the virus-scanner (default: `unix:///var/run/clamav/clamd.ctl`)
 - `CLAMAV_SOCKET_READ_TIMEOUT` read timeout for the clamav socket (default: `30`)
+- `APP_BANNER_MESSAGE` message shown in a banner at the top of every page, including the login page (default is not set, which hides the banner)
+- `APP_BANNER_LEVEL` banner colour, one of `info`, `warning` or `danger` (default: `warning`)
 
 ### Complete list
 
@@ -44,6 +46,8 @@ The following environment variables are used to configure the application in `sr
 - `ASSET_URL`
 - `DISPLAY_TIMEZONE` (default: `Europe/Amsterdam`)
 - `APP_KEY`
+- `APP_BANNER_MESSAGE` (default is not set)
+- `APP_BANNER_LEVEL` (default: `warning`)
 
 **AUTH:**
 
@@ -103,12 +107,15 @@ The following environment variables are used to configure the application in `sr
 - `UPLOADS_BUCKET` bucket for the media-library disk (default: `uploads`)
 - `EXPORTS_BUCKET` bucket for the filament disk (default: `exports`)
 - `TRANSFER_BUCKET` bucket for the transfer disk (default: `transfer`)
+- `AWS_SERVER_SIDE_ENCRYPTION` server-side encryption at rest for every object, `AES256` or `none` (default: `AES256`). See [object_storage.md](object_storage.md#versleuteling-at-rest)
+- `MINIO_KMS_SECRET_KEY` KMS key for the minio container, needed for `AES256` (default: a fixed development key in docker-compose)
 
 **LOGGING:**
 
 - `LOG_CHANNEL` (default: `stderr`)
 - `LOG_DEPRECATIONS_CHANNEL` (default: `null`)
 - `LOG_LEVEL` (default: `debug`)
+- `AUDIT_LOG_CHANNEL` log channel for audit events: logins, failed logins, logouts and account changes (default: `audit`). The `audit` channel writes one JSON object per line to syslog with identifier `openvwr-audit` and facility `authpriv`, at a fixed level that `LOG_LEVEL` does not filter. Each event holds only the event code, the outcome and user ids; no email addresses or names.
 
 **MAIL:**
 

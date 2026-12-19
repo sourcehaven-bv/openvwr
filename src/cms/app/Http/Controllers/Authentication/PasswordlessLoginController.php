@@ -8,14 +8,12 @@ use App\Http\Controllers\Controller;
 use App\Models\UserLoginToken;
 use App\Services\AuditLog\AuditLogger;
 use App\Services\AuditLog\Authentication\AuthenticationFailedEvent;
-use App\Services\AuditLog\Authentication\AuthenticationSuccessEvent;
 use Carbon\CarbonImmutable;
 use Filament\Notifications\Notification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\Factory;
-use Throwable;
 
 use function auth;
 use function is_string;
@@ -33,9 +31,9 @@ class PasswordlessLoginController extends Controller
     {
         try {
             $this->getValidUserLoginToken($request);
-        } catch (Throwable $throwable) {
+        } catch (PasswordlessLoginException $exception) {
             Notification::make()
-                ->title($throwable->getMessage())
+                ->title($exception->getTranslatedMessage())
                 ->danger()
                 ->send();
 
@@ -53,9 +51,9 @@ class PasswordlessLoginController extends Controller
     {
         try {
             $userLoginToken = $this->getValidUserLoginToken($request);
-        } catch (Throwable $throwable) {
+        } catch (PasswordlessLoginException $exception) {
             Notification::make()
-                ->title($throwable->getMessage())
+                ->title($exception->getTranslatedMessage())
                 ->danger()
                 ->send();
 
@@ -67,8 +65,9 @@ class PasswordlessLoginController extends Controller
         $user = $userLoginToken->user;
         $user->userLoginTokens()->truncate();
 
+        // Only the first factor. The login is recorded once the one-time
+        // password is verified (OtpService::verifyCode).
         auth()->login($user);
-        $this->auditLogger->register(new AuthenticationSuccessEvent($user));
 
         return redirect($userLoginToken->destination ?? '/');
     }
@@ -82,7 +81,7 @@ class PasswordlessLoginController extends Controller
 
         if (!is_string($token)) {
             $this->auditLogger->register(AuthenticationFailedEvent::invalidToken());
-            throw new PasswordlessLoginException('invalid token');
+            throw PasswordlessLoginException::invalidToken();
         }
 
         $userLoginToken = UserLoginToken::where(['token' => $token])
@@ -91,13 +90,13 @@ class PasswordlessLoginController extends Controller
 
         if ($userLoginToken === null) {
             $this->auditLogger->register(AuthenticationFailedEvent::noTokenFound());
-            throw new PasswordlessLoginException('no token found');
+            throw PasswordlessLoginException::noTokenFound();
         }
 
         $user = $userLoginToken->user;
         if ($user->organisations->isEmpty()) {
             $this->auditLogger->register(AuthenticationFailedEvent::noOrganisationFound());
-            throw new PasswordlessLoginException('no organisation found');
+            throw PasswordlessLoginException::noOrganisationFound();
         }
 
         return $userLoginToken;

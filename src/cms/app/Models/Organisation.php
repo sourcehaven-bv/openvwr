@@ -22,6 +22,7 @@ use App\Collections\OrganisationCollection;
 use App\Collections\ProcessorCollection;
 use App\Collections\ReceiverCollection;
 use App\Collections\ResponsibleCollection;
+use App\Collections\RetentionPeriodCollection;
 use App\Collections\SnapshotCollection;
 use App\Collections\StakeholderCollection;
 use App\Collections\StakeholderDataItemCollection;
@@ -75,6 +76,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property CarbonImmutable|null $published_at
  * @property int $review_at_default_in_months
  * @property string $slug
+ * @property ?string $coc_number
+ * @property ?string $fg_registration_number
+ * @property ?string $sector
  *
  * @property-read AlgorithmPublicationCategoryCollection $algorithmPublicationCategories
  * @property-read AlgorithmRecordCollection $algorithmRecords
@@ -97,6 +101,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read EntityNumberCounter $registerEntityNumberCounter
  * @property-read ResponsibleLegalEntity $responsibleLegalEntity
  * @property-read ResponsibleCollection $responsibles
+ * @property-read RetentionPeriodCollection $retentionPeriods
  * @property-read StakeholderDataItemCollection $stakeholderDataItems
  * @property-read SnapshotCollection $snapshots
  * @property-read StakeholderCollection $stakeholders
@@ -128,6 +133,9 @@ class Organisation extends Model implements HasMedia
         'register_entity_number_counter_id',
         'databreach_entity_number_counter_id',
         'public_from',
+        'coc_number',
+        'fg_registration_number',
+        'sector',
     ];
 
     public function casts(): array
@@ -324,6 +332,14 @@ class Organisation extends Model implements HasMedia
     public function responsibleLegalEntity(): BelongsTo
     {
         return $this->belongsTo(ResponsibleLegalEntity::class);
+    }
+
+    /**
+     * @return HasMany<RetentionPeriod, $this>
+     */
+    public function retentionPeriods(): HasMany
+    {
+        return $this->hasMany(RetentionPeriod::class);
     }
 
     /**

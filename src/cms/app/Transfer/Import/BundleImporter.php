@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Webmozart\Assert\Assert;
 
 use function __;
+use function array_keys;
 use function array_search;
 use function is_array;
 use function is_string;
@@ -103,6 +104,7 @@ class BundleImporter
         User $user,
     ): TransferImportResult {
         $result = new TransferImportResult();
+        $result->claimedSourceOrganisationId = $bundle->sourceOrganisationId();
 
         $this->idMap = [];
         $this->written = [];
@@ -125,6 +127,13 @@ class BundleImporter
             }
 
             $this->relationRestorer->restore($bundle, $this->idMap, $this->written);
+
+            // Re-stamp after the relations exist. markSynced() during the loop above
+            // runs before the pivots are written, so their updated_at can land a
+            // whole second later than the watermark (both columns are second
+            // precision) and EditDetector would then read a freshly written copy back
+            // as locally edited.
+            $this->markWrittenSynced();
         });
 
         return $result;
@@ -223,7 +232,7 @@ class BundleImporter
         }
 
         if ($existing !== null && $strategy === ConflictStrategy::OVERWRITE) {
-            $this->overwriteEntity($id, $entity, $existing, $mediaResolver, $result);
+            $this->overwriteEntity($type, $id, $entity, $existing, $mediaResolver, $result);
 
             return;
         }
@@ -241,6 +250,7 @@ class BundleImporter
      * @param array<string, mixed> $entity
      */
     private function overwriteEntity(
+        TransferEntityType $type,
         string $id,
         array $entity,
         Model $existing,
@@ -259,6 +269,7 @@ class BundleImporter
         $this->idMap[$id] = $existing;
         $this->written[$id] = true;
         $result->overwritten++;
+        $result->records[] = ['type' => $type->value, 'id' => ModelGraph::id($existing), 'action' => 'overwritten'];
 
         if ($existing instanceof Document) {
             $this->documentMediaImporter->sync($existing, $entity, $mediaResolver);
@@ -294,9 +305,25 @@ class BundleImporter
         $this->idMap[$id] = $model;
         $this->written[$id] = true;
         $result->created++;
+        $result->records[] = ['type' => $type->value, 'id' => ModelGraph::id($model), 'action' => 'created'];
 
         if ($model instanceof Document) {
             $this->documentMediaImporter->import($model, $entity, $mediaResolver);
+        }
+    }
+
+    /**
+     * Re-stamp every entity this import wrote, once its relations are in place, so
+     * the watermark is never older than the pivot rows that belong to the same copy.
+     */
+    private function markWrittenSynced(): void
+    {
+        foreach (array_keys($this->written) as $id) {
+            $model = $this->idMap[$id] ?? null;
+
+            if ($model instanceof Model) {
+                $this->markSynced($model);
+            }
         }
     }
 

@@ -71,7 +71,7 @@ return [
                 <li class="text-sm text-gray-950 dark:text-gray-300">Third parties: The persons/parties to whom personal data is disclosed and which cannot be regarded as the controller, the processor, the data subject or the persons who, under the direct authority of the controller or processor, are authorised to process personal data (see also Art. 4(10) GDPR). Unlike the processor, the &lsquo;third party&rsquo; will generally process the data for its own purposes. Third parties are for example:
                     <ul class="list-disc list-outside mb-4">
                         <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Group entities between which personal data is transferred (such as the transfer of personnel data from the subsidiary to the parent company);</li>
-                        <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Different central government units between which personal data is transferred;</li>
+                        <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Other units of the same overarching organisation between which personal data is transferred;</li>
                         <li class="text-sm text-gray-950 dark:text-gray-300">Insurance companies, occupational health services, debt collection agencies, etc.</li>
                     </ul>
                 </li>
@@ -304,7 +304,7 @@ return [
                 <li class="text-sm text-gray-950 dark:text-gray-300">Third parties: The persons/parties to whom personal data is disclosed and which cannot be regarded as the controller, the processor, the data subject or the persons who, under the direct authority of the controller or processor, are authorised to process personal data (see also Art. 4(10) GDPR). Unlike the processor, the &lsquo;third party&rsquo; will generally process the data for its own purposes. Third parties are for example:
                     <ul class="list-disc list-outside mb-4">
                         <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Group entities between which personal data is transferred (such as the transfer of personnel data from the subsidiary to the parent company);</li>
-                        <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Different central government units between which personal data is transferred;</li>
+                        <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Other units of the same overarching organisation between which personal data is transferred;</li>
                         <li class="text-sm text-gray-950 dark:text-gray-300">Insurance companies, occupational health services, debt collection agencies, etc.</li>
                     </ul>
                 </li>
@@ -656,6 +656,10 @@ return [
         'step_incident_title' => 'Information about the Incident',
         'step_incident_info' => '
             <p class="text-sm text-gray-500">Under "Nature of the incident", describe the nature of the personal data breach. Give a short "Summary of the incident". Under "Group(s) of people involved", state which groups of people are involved. Note the "Categories of personal data" and the "Special categories of personal data" that were breached. Give a "Risk assessment" of the incident. Describe the "Measures" that have been taken. State whether the incident has been "Communicated to the data subject". Note the "Means of communication used to inform the data subject". Also state whether the incident has been "Reported to the DPO" (Data Protection Officer).</p>',
+
+        'step_notification_title' => 'Information about Notification to the AP',
+        'step_notification_info' => '
+            <p class="text-sm text-gray-500">This step holds the questions the Dutch Data Protection Authority asks in its online notification form and that are recorded nowhere else in the register. Fill them in if you notify the personal data breach to the AP; they then appear in the AP notification preparation. If you do not notify, you do not need to complete this step.</p>',
 
         'step_processing_records_title' => 'Information about Processing Activities',
         'step_processing_records_info' => '

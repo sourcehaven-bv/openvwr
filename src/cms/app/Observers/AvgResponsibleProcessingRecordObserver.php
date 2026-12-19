@@ -6,16 +6,20 @@ namespace App\Observers;
 
 use App\Filament\Forms\GebDpiaQuestionnaire;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
+use App\Observers\Concerns\DetachesSharedRecords;
 
 use function __;
 
 class AvgResponsibleProcessingRecordObserver
 {
+    use DetachesSharedRecords;
+
     public function saving(AvgResponsibleProcessingRecord $avgResponsibleProcessingRecord): void
     {
         $this->resetProcessors($avgResponsibleProcessingRecord);
         $this->resetDecisionMaking($avgResponsibleProcessingRecord);
         $this->resetSystems($avgResponsibleProcessingRecord);
+        $this->resetAlgorithms($avgResponsibleProcessingRecord);
         $this->resetSecurity($avgResponsibleProcessingRecord);
         $this->resetPassthrough($avgResponsibleProcessingRecord);
         $this->resetGebDpia($avgResponsibleProcessingRecord);
@@ -44,7 +48,7 @@ class AvgResponsibleProcessingRecordObserver
     private function resetProcessors(AvgResponsibleProcessingRecord $avgResponsibleProcessingRecord): void
     {
         if ($avgResponsibleProcessingRecord->has_processors === false) {
-            $avgResponsibleProcessingRecord->processors()->delete();
+            $this->detachShared($avgResponsibleProcessingRecord, $avgResponsibleProcessingRecord->processors());
         }
     }
 
@@ -56,10 +60,17 @@ class AvgResponsibleProcessingRecordObserver
         }
     }
 
+    private function resetAlgorithms(AvgResponsibleProcessingRecord $avgResponsibleProcessingRecord): void
+    {
+        if ($avgResponsibleProcessingRecord->has_algorithms === false) {
+            $this->detachShared($avgResponsibleProcessingRecord, $avgResponsibleProcessingRecord->algorithmRecords());
+        }
+    }
+
     private function resetSystems(AvgResponsibleProcessingRecord $avgResponsibleProcessingRecord): void
     {
         if ($avgResponsibleProcessingRecord->has_systems === false) {
-            $avgResponsibleProcessingRecord->systems()->delete();
+            $this->detachShared($avgResponsibleProcessingRecord, $avgResponsibleProcessingRecord->systems());
         }
     }
 

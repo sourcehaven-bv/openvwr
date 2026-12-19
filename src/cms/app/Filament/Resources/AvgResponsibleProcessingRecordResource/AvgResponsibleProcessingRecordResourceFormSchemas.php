@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 
+use App\Config\Feature;
 use App\Documentation\DocNote;
 use App\Filament\Forms\Components\ChildrenRelationTable;
 use App\Filament\Forms\Components\DataLossToggle;
@@ -26,11 +27,13 @@ use App\Filament\Forms\Components\TextInput\EntityNumber;
 use App\Filament\Forms\Components\TextInput\ImportNumber;
 use App\Filament\Forms\FormHelper;
 use App\Filament\Forms\GebDpiaQuestionnaire;
+use App\Filament\Resources\AlgorithmRecordResource;
 use App\Filament\Resources\DocumentResource\DocumentResourceForm;
 use App\Filament\Resources\ProcessorResource\ProcessorResourceForm;
 use App\Filament\Resources\ReceiverResource\ReceiverResourceForm;
 use App\Filament\Resources\ResponsibleResource\ResponsibleResourceForm;
 use App\Filament\Resources\SystemResource\SystemResourceForm;
+use App\Models\Algorithm\AlgorithmRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecordService;
 use App\Models\Document;
@@ -266,6 +269,27 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                 ->label(__('system.model_plural'))
                 ->required()
                 ->visible(FormHelper::isFieldEnabled('has_systems')),
+
+            Toggle::make('has_algorithms')
+                ->helperText(__('avg_responsible_processing_record.help_has_algorithms'))
+                ->label(__('avg_responsible_processing_record.has_algorithms'))
+                ->default(false)
+                ->live(),
+
+            RelationTable::makeForRelationship(
+                'algorithmRecords',
+                'algorithmRecords',
+                AlgorithmRecord::class,
+                'name',
+                RelationTableColumns::for(AlgorithmRecord::class),
+            )
+                ->label(__('algorithm_record.model_plural'))
+                ->helperText(FormHelper::helperTextWithLink(
+                    __('avg_responsible_processing_record.help_algorithm_records'),
+                    __('avg_responsible_processing_record.help_algorithm_records_link'),
+                    static fn (): string => AlgorithmRecordResource::getUrl(),
+                ))
+                ->visible(FormHelper::isFieldEnabled('has_algorithms')),
         ];
     }
 
@@ -455,12 +479,20 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
      */
     public static function getPublish(): array
     {
+        if (!Feature::publishingEnabled()) {
+            return [];
+        }
+
         return [
             InformationBlockSection::makeCollapsible(
                 __('information_blocks.avg_responsible_processing_record.step_publish_title'),
                 __('information_blocks.avg_responsible_processing_record.step_publish_info'),
             ),
             PublicFromField::makeForModel(AvgResponsibleProcessingRecord::class),
+            Textarea::make('public_summary')
+                ->label(__('avg_responsible_processing_record.public_summary'))
+                ->helperText(__('avg_responsible_processing_record.help_public_summary'))
+                ->rows(3),
             StaticWebsiteCheckSection::makeTable(),
         ];
     }

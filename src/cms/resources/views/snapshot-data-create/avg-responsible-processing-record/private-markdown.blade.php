@@ -1,3 +1,4 @@
+@php use App\Config\Feature; @endphp
 @php use App\Models\Responsible; @endphp
 @php
     /**: @var App\Models\Avg\AvgResponsibleProcessingRecord $record */
@@ -78,6 +79,10 @@
 
 <!--- #App\Models\System# --->
 
+- **{{ __('avg_responsible_processing_record.has_algorithms') }}**: {{ $record->has_algorithms ? 'ja' : 'nee' }}
+
+<!--- #App\Models\Algorithm\AlgorithmRecord# --->
+
 ## {{ __('avg_responsible_processing_record.step_security') }}
 
 - **{{ __('avg_responsible_processing_record.has_security') }}**: {{ $record->has_security ? 'ja' : 'nee' }}
@@ -142,6 +147,9 @@
 - Geen
 @endforelse
 
+@if(Feature::publishingEnabled())
 ## {{ __('avg_responsible_processing_record.step_publish') }}
 
 - **{{ __('general.public_from') }}**: {{ $record->public_from ? DateFormat::toDateTime($record->public_from) : '-' }}
+- **{{ __('avg_responsible_processing_record.public_summary') }}**: {!! Str::toSingleLineEscapedString($record->public_summary, '-') !!}
+@endif

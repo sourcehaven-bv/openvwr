@@ -8,8 +8,10 @@ use App\Facades\Authentication;
 use App\Filament\Resources\DocumentResource;
 use App\Filament\Tables\Columns\CreatedAtColumn;
 use App\Filament\Tables\Columns\ExpiringDateColumn;
+use App\Filament\Tables\Columns\TagsColumn;
 use App\Filament\Tables\Columns\UpdatedAtColumn;
 use App\Filament\Tables\DateWindowFilter;
+use App\Filament\Tables\TagFilter;
 use App\Models\Document;
 use Filament\Tables\Actions\DeleteBulkAction;
 use Filament\Tables\Actions\EditAction;
@@ -37,10 +39,12 @@ class DocumentResourceTable
                 TextColumn::make('documentType.name')
                     ->label(__('document.type'))
                     ->sortable(),
+                TagsColumn::make(),
                 CreatedAtColumn::make(),
                 UpdatedAtColumn::make(),
             ])
             ->filters([
+                TagFilter::make(),
                 DateWindowFilter::make('expires_at')
                     ->label(__('document.expires_at')),
                 SelectFilter::make('type')

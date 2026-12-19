@@ -13,6 +13,7 @@ use App\Filament\Infolists\Components\RemarksEntry;
 use App\Filament\Infolists\Components\Section\InformationBlockSection;
 use App\Filament\Infolists\Components\SelectMultipleEntry;
 use App\Filament\Infolists\Components\StakeholdersRepeatableEntry;
+use App\Filament\Infolists\Components\TagsEntry;
 use App\Filament\Infolists\Components\TextareaEntry;
 use App\Filament\Infolists\Components\ToggleEntry;
 use App\Filament\Infolists\Group\ProcessingRecordContactPersons;
@@ -44,8 +45,7 @@ class AvgProcessorProcessingRecordResourceInfolistSchemas
                 ->label(__('general.data_collection_source')),
             TextEntry::make('avgProcessorProcessingRecordService.name')
                 ->label(__('avg_processor_processing_record_service.model_singular')),
-            SelectMultipleEntry::make('tags.name')
-                ->label(__('tag.model_plural')),
+            TagsEntry::make(),
             DateEntry::make('review_at')
                 ->label(__('general.review_at')),
             ParentSelectEntry::make(),
@@ -179,6 +179,11 @@ class AvgProcessorProcessingRecordResourceInfolistSchemas
                 ->label(__('avg_processor_processing_record.has_systems')),
             SelectMultipleEntry::make('systems.description')
                 ->visible(InfolistHelper::isFieldEnabled('has_systems')),
+            ToggleEntry::make('has_algorithms')
+                ->label(__('avg_processor_processing_record.has_algorithms')),
+            SelectMultipleEntry::make('algorithmRecords.name')
+                ->label(__('algorithm_record.model_plural'))
+                ->visible(InfolistHelper::isFieldEnabled('has_algorithms')),
             InformationBlockSection::makeCollapsible(
                 __('information_blocks.avg_processor_processing_record.step_system_title'),
                 __('information_blocks.avg_processor_processing_record.step_system_info'),

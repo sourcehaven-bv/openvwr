@@ -6,6 +6,7 @@ namespace Database\Factories\Avg;
 
 use App\Enums\CoreEntityDataCollectionSource;
 use App\Enums\EntityNumberType;
+use App\Models\Algorithm\AlgorithmRecord;
 use App\Models\Avg\AvgGoal;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecordService;
@@ -52,6 +53,7 @@ class AvgResponsibleProcessingRecordFactory extends Factory
             'outside_eu_protection_level_description' => $this->faker->optional()->sentence(),
             'decision_making' => $decision_making,
             'logic' => $decision_making ? $this->faker->sentence() : null,
+            'public_summary' => $this->faker->sentence(),
             'importance_consequences' => $decision_making ? $this->faker->sentence() : null,
             'geb_dpia_executed' => $this->faker->boolean(),
             'geb_dpia_automated' => $this->faker->boolean(),
@@ -242,6 +244,17 @@ class AvgResponsibleProcessingRecordFactory extends Factory
         return $this->afterCreating(function (AvgResponsibleProcessingRecord $avgResponsibleProcessingRecord) use ($count): void {
             Stakeholder::factory()
                 ->withStakeholderDataItems()
+                ->hasAttached($avgResponsibleProcessingRecord)
+                ->recycle($avgResponsibleProcessingRecord->organisation)
+                ->count($count ?? $this->faker->randomDigitNotNull())
+                ->create();
+        });
+    }
+
+    public function withAlgorithmRecords(?int $count = null): self
+    {
+        return $this->afterCreating(function (AvgResponsibleProcessingRecord $avgResponsibleProcessingRecord) use ($count): void {
+            AlgorithmRecord::factory()
                 ->hasAttached($avgResponsibleProcessingRecord)
                 ->recycle($avgResponsibleProcessingRecord->organisation)
                 ->count($count ?? $this->faker->randomDigitNotNull())

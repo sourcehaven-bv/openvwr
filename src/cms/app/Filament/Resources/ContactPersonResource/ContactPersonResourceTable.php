@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Filament\Resources\ContactPersonResource;
 
 use App\Filament\Tables\Columns\CreatedAtColumn;
+use App\Filament\Tables\Columns\TagsColumn;
 use App\Filament\Tables\Columns\UpdatedAtColumn;
+use App\Filament\Tables\TagFilter;
 use Filament\Tables\Actions\DeleteBulkAction;
 use Filament\Tables\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
@@ -33,8 +35,12 @@ class ContactPersonResourceTable
                 TextColumn::make('phone')
                     ->label(__('contact_person.phone'))
                     ->sortable(),
+                TagsColumn::make(),
                 CreatedAtColumn::make(),
                 UpdatedAtColumn::make(),
+            ])
+            ->filters([
+                TagFilter::make(),
             ])
             ->defaultSort('contact_persons.updated_at', 'desc')
             ->emptyStateHeading(__('contact_person.table_empty_heading'))

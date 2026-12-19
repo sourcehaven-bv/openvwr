@@ -11,6 +11,7 @@ use App\Filament\Infolists\Components\ParentSelectEntry;
 use App\Filament\Infolists\Components\RemarksEntry;
 use App\Filament\Infolists\Components\Section\InformationBlockSection;
 use App\Filament\Infolists\Components\SelectMultipleEntry;
+use App\Filament\Infolists\Components\TagsEntry;
 use App\Filament\Infolists\Components\TextareaEntry;
 use App\Filament\Infolists\Components\ToggleEntry;
 use App\Filament\Infolists\Components\WpgGoalsRepeatableEntry;
@@ -43,8 +44,7 @@ class WpgProcessingRecordResourceInfolistSchemas
                 ->label(__('general.data_collection_source')),
             TextEntry::make('wpgProcessingRecordService.name')
                 ->label(__('wpg_processing_record_service.model_singular')),
-            SelectMultipleEntry::make('tags.name')
-                ->label(__('tag.model_plural')),
+            TagsEntry::make(),
             DateEntry::make('review_at')
                 ->label(__('general.review_at')),
             ParentSelectEntry::make(),
@@ -229,6 +229,11 @@ class WpgProcessingRecordResourceInfolistSchemas
             SelectMultipleEntry::make('systems.description')
                 ->label(__('system.model_plural'))
                 ->visible(InfolistHelper::isFieldEnabled('has_systems')),
+            ToggleEntry::make('has_algorithms')
+                ->label(__('wpg_processing_record.has_algorithms')),
+            SelectMultipleEntry::make('algorithmRecords.name')
+                ->label(__('algorithm_record.model_plural'))
+                ->visible(InfolistHelper::isFieldEnabled('has_algorithms')),
             InformationBlockSection::makeCollapsible(
                 __('information_blocks.wpg_processing_record.step_system_application_title'),
                 __('information_blocks.wpg_processing_record.step_system_application_info'),

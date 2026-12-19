@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\Notification\NotificationStream;
 use App\Enums\RegisterLayout;
 use App\Enums\Snapshot\MandateholderNotifyBatch;
 use App\Enums\Snapshot\MandateholderNotifyDirectly;
@@ -37,6 +38,8 @@ return [
         'description' => 'Confirm access to your account by entering the authentication code provided by your authentication application. If you do not have authentication codes, contact the privacy officer or administration.',
         'back_to_login_link' => 'Back to Login',
     ],
+
+    'switch_organisation' => 'Switch organisation',
 
     'profile' => [
         'my_profile' => 'My profile',
@@ -87,6 +90,12 @@ return [
             ],
         ],
 
+        'pratique_account' => [
+            'heading' => 'Sign-in and security',
+            'subheading' => 'You manage your sign-in methods, such as passkeys, and your active sessions in your account.',
+            'link' => 'Go to my account',
+        ],
+
         'settings' => [
             'heading' => 'Settings',
             'subheading' => 'Manage your personal settings',
@@ -105,6 +114,16 @@ return [
                 MandateholderNotifyDirectly::NONE->value => 'None',
                 MandateholderNotifyDirectly::BATCH->value => 'Summary',
                 MandateholderNotifyDirectly::SINGLE->value => 'Separate message',
+            ],
+
+            'notifications' => 'Notifications',
+            'notification_streams' => 'Send me an email when',
+            'notification_streams_helper' => 'Untick anything you no longer want to be emailed about. Only notifications that match your roles are shown.',
+            'notification_streams_options' => [
+                NotificationStream::DATA_BREACH_AP_REPORTED->value => 'A data breach has been reported to the Dutch DPA',
+                NotificationStream::DOCUMENT_NOTIFY_DATE_REACHED->value => "A document's notification date has been reached",
+                NotificationStream::SNAPSHOT_APPROVAL_UPDATED->value => 'A mandate holder has handled a version',
+                NotificationStream::SNAPSHOT_CREATED->value => 'A new version has been created',
             ],
 
             'layout' => 'Layout',

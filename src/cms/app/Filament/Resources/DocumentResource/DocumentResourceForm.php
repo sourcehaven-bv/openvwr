@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\DocumentResource;
 
+use App\Config\Feature;
 use App\Enums\Authorization\Permission;
 use App\Facades\Authorization;
 use App\Filament\Forms\Components\DatePicker\DatePicker;
 use App\Filament\Forms\Components\RelationTable;
 use App\Filament\Forms\Components\RelationTableColumns;
 use App\Filament\Forms\Components\Select\SelectSingleWithLookup;
+use App\Filament\Forms\Components\TagsInput;
 use App\Filament\Forms\Components\Upload\AttachmentFileField;
 use App\Models\Algorithm\AlgorithmRecord;
 use App\Models\Avg\AvgProcessorProcessingRecord;
@@ -62,6 +64,7 @@ class DocumentResourceForm
                 SelectSingleWithLookup::makeWithDisabledOptions('document_type_id', 'documentType', DocumentType::class, 'name')
                     ->label(__('document.type'))
                     ->helperText(__('document.help_type')),
+                TagsInput::make(),
                 DatePicker::make('expires_at')
                     ->label(__('document.expires_at'))
                     ->helperText(__('document.help_expires_at'))
@@ -101,7 +104,8 @@ class DocumentResourceForm
                             }),
                     ),
                 Textarea::make('location')
-                    ->label(__('document.location')),
+                    ->label(__('document.location'))
+                    ->helperText(__('document.help_location')),
                 AttachmentFileField::make('Attachments'),
             ]);
     }
@@ -154,7 +158,7 @@ class DocumentResourceForm
                     RelationTableColumns::for(WpgProcessingRecord::class),
                 )
                     ->label(__('wpg_processing_record.model_plural'))
-                    ->visible(Authorization::hasPermission(Permission::CORE_ENTITY_VIEW))
+                    ->visible(Feature::wpgEnabled() && Authorization::hasPermission(Permission::CORE_ENTITY_VIEW))
                     ->columnSpanFull(),
                 RelationTable::makeForRelationship(
                     'algorithm_record_id',

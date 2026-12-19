@@ -71,7 +71,7 @@ return [
                 <li class="text-sm text-gray-950 dark:text-gray-300">Derden: De personen/partijen aan wie persoonsgegevens worden verstrekt en die niet zijn aan te merken als de verwerkingsverantwoordelijke, de verwerker, de betrokkene of de personen die onder het rechtstreekse gezag van de verwerkingsverantwoordelijke of verwerker gemachtigd zijn om persoonsgegevens te verwerken (zie ook art. 4(10) AVG). In tegenstelling tot de verwerker zal de &lsquo;derde&rsquo; de gegevens veelal voor diens eigen behoefte verwerken. Derden zijn bijvoorbeeld:
                     <ul class="list-disc list-outside mb-4">
                         <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Concernonderdelen waarbinnen de doorgifte van persoonsgegevens plaatsvindt (zoals de doorgifte van personeelsgegevens van de dochtermaatschappij naar de moedermaatschappij);</li>
-                        <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Verschillende Rijksonderdelen waarbinnen doorgifte van persoonsgegevens plaatsvindt;</li>
+                        <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Andere onderdelen van dezelfde overkoepelende organisatie waarbinnen doorgifte van persoonsgegevens plaatsvindt;</li>
                         <li class="text-sm text-gray-950 dark:text-gray-300">Verzekeringsmaatschappijen, arbodiensten, incassobureaus etc.</li>
                     </ul>
                 </li>
@@ -304,7 +304,7 @@ return [
                 <li class="text-sm text-gray-950 dark:text-gray-300">Derden: De personen/partijen aan wie persoonsgegevens worden verstrekt en die niet zijn aan te merken als de verwerkingsverantwoordelijke, de verwerker, de betrokkene of de personen die onder het rechtstreekse gezag van de verwerkingsverantwoordelijke of verwerker gemachtigd zijn om persoonsgegevens te verwerken (zie ook art. 4(10) AVG). In tegenstelling tot de verwerker zal de &lsquo;derde&rsquo; de gegevens veelal voor diens eigen behoefte verwerken. Derden zijn bijvoorbeeld:
                     <ul class="list-disc list-outside mb-4">
                         <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Concernonderdelen waarbinnen de doorgifte van persoonsgegevens plaatsvindt (zoals de doorgifte van personeelsgegevens van de dochtermaatschappij naar de moedermaatschappij);</li>
-                        <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Verschillende Rijksonderdelen waarbinnen doorgifte van persoonsgegevens plaatsvindt;</li>
+                        <li class="text-sm text-gray-950 dark:text-gray-300 mb-1">Andere onderdelen van dezelfde overkoepelende organisatie waarbinnen doorgifte van persoonsgegevens plaatsvindt;</li>
                         <li class="text-sm text-gray-950 dark:text-gray-300">Verzekeringsmaatschappijen, arbodiensten, incassobureaus etc.</li>
                     </ul>
                 </li>
@@ -656,6 +656,10 @@ return [
         'step_incident_title' => 'Informatie over Incident',
         'step_incident_info' => '
             <p class="text-sm text-gray-500">Beschrijf bij "Aard van incident" de aard van het datalek. Geef een korte "Samenvatting incident". Vermeld bij "Betrokken groep(en) personen" welke groepen personen betrokken zijn. Noteer de "Categorieën van persoonsgegevens" en de "Bijzondere categorieën van persoonsgegevens" die zijn gelekt. Geef een "Inschatting risico" van het incident. Beschrijf de "Maatregelen" die zijn genomen. Geef aan of het incident is "Gemeld aan betrokkene". Noteer het "Communicatiemiddel melding betrokkene". Vermeld ook of het incident is "Gemeld aan FG" (Functionaris Gegevensbescherming).</p>',
+
+        'step_notification_title' => 'Informatie over Melding AP',
+        'step_notification_info' => '
+            <p class="text-sm text-gray-500">Deze stap bevat de vragen die het online meldformulier van de Autoriteit Persoonsgegevens stelt en die nergens anders in het register staan. Vul ze in als u het datalek bij de AP meldt; ze verschijnen dan in de AP-meldformulier voorbereiding. Meldt u niet, dan hoeft u deze stap niet in te vullen.</p>',
 
         'step_processing_records_title' => 'Informatie over Verwerkingen',
         'step_processing_records_info' => '

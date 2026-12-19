@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\OrganisationResource;
 
-use App\Filament\Infolists\Components\DateTimeEntry;
 use App\Filament\Infolists\Components\EntityNumberPrefixEntry;
 use App\Filament\Infolists\Components\TextareaEntry;
 use App\Models\Organisation;
@@ -53,8 +52,6 @@ class OrganisationResourceInfolist
                 ->schema([
                     TextEntry::make('slug')
                         ->label(__('organisation.slug')),
-                    DateTimeEntry::make('public_from')
-                        ->label(__('general.public_from')),
                     TextareaEntry::make('allowed_ips')
                         ->label(__('organisation.allowed_ips')),
                     TextareaEntry::make('public_website_content')

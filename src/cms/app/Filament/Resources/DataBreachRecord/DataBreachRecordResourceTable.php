@@ -9,10 +9,13 @@ use App\Filament\Actions\TransferExportBulkAction;
 use App\Filament\Tables\Columns\CreatedAtColumn;
 use App\Filament\Tables\Columns\DataBreachRecordStateColumn;
 use App\Filament\Tables\Columns\EntityNumber;
+use App\Filament\Tables\Columns\ImportNumberColumn;
+use App\Filament\Tables\Columns\TagsColumn;
 use App\Filament\Tables\Columns\UpdatedAtColumn;
 use App\Filament\Tables\DocumentFilter;
 use App\Filament\Tables\OpenDataBreachFilter;
 use App\Filament\Tables\ResponsibleFilter;
+use App\Filament\Tables\TagFilter;
 use App\Models\States\DataBreachRecordState;
 use App\Services\DateFormatService;
 use Filament\Tables\Actions\EditAction;
@@ -46,6 +49,8 @@ class DataBreachRecordResourceTable
                 IconColumn::make('ap_reported')
                     ->label(__('data_breach_record.ap_reported'))
                     ->boolean(),
+                TagsColumn::make(),
+                ImportNumberColumn::make(),
                 CreatedAtColumn::make(),
                 UpdatedAtColumn::make(),
             ])
@@ -63,6 +68,7 @@ class DataBreachRecordResourceTable
                 TransferCopyBulkAction::make(),
             ])
             ->filters([
+                TagFilter::make(),
                 OpenDataBreachFilter::make(),
                 SelectFilter::make('state')
                     ->label(__('data_breach_record.state'))

@@ -34,9 +34,13 @@
 - **Toelichting besluitvorming**: Et dicta illo suscipit sint sunt accusamus\.
 - **Toelichting belang en gevolgen**: Et dicta illo suscipit sint sunt accusamus\.
 
-## Systemen / Applicaties
+## Systemen en algoritmes
 
 <!--- #App\Models\System# --->
+
+- **Heeft algoritmes**: nee
+
+<!--- #App\Models\Algorithm\AlgorithmRecord# --->
 
 ## Beveiliging
 
@@ -46,15 +50,15 @@
 - **Overige maatregelen**: nee
 - **Toelichting maatregelen**: -
 - **Pseudonimisering van gegevens**: ja
-- **Toelichting**: Aut porro et nulla\.
+- **Pseudonimisering**: Aut porro et nulla\.
 
 ## Doorgifte
 
 - **Doorgifte buiten EER**: nee
 - **Landen**: - 
 - **Vallen alle doorgiftes onder een adequaatheidsbesluit?**: nee
-- **Toelichting**: -
-- **Toelichting**: -
+- **Toelichting adequate bescherming**: -
+- **Toelichting doorgifte**: -
 
 ## GEB (DPIA)
 
