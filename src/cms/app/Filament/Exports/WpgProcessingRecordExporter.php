@@ -16,6 +16,9 @@ class WpgProcessingRecordExporter extends Exporter
 {
     protected static ?string $model = WpgProcessingRecord::class;
 
+    /**
+     * @SuppressWarnings("PHPMD.ExcessiveMethodLength")
+     */
     public static function getColumns(): array
     {
         return [

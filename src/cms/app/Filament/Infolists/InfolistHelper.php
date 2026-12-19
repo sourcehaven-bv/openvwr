@@ -60,6 +60,9 @@ class InfolistHelper
         };
     }
 
+    /**
+     * @return Closure(Model): bool
+     */
     public static function isFieldEnabled(string $name): Closure
     {
         return static function (Model $record) use ($name): bool {

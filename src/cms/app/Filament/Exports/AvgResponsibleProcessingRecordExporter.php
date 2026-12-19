@@ -16,6 +16,9 @@ class AvgResponsibleProcessingRecordExporter extends Exporter
 {
     protected static ?string $model = AvgResponsibleProcessingRecord::class;
 
+    /**
+     * @SuppressWarnings("PHPMD.ExcessiveMethodLength")
+     */
     public static function getColumns(): array
     {
         return [
@@ -148,6 +151,8 @@ class AvgResponsibleProcessingRecordExporter extends Exporter
             // overig
             ExportColumn::make('public_from')
                 ->label(__('general.public_from')),
+            ExportColumn::make('public_summary')
+                ->label(__('avg_responsible_processing_record.public_summary')),
             ExportColumn::make('created_at')
                 ->label(__('general.created_at')),
             ExportColumn::make('updated_at')
