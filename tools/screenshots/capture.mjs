@@ -97,6 +97,10 @@ function totp(secret, when = Date.now()) {
  *   pad      - pixels of breathing room around the clipped element.
  *   fullPage - capture the entire scrollable page instead of clipping.
  *   shoot    - drives the app to the required state and adds annotations.
+ *   mask     - [{ selector, text, box }] covered with a labelled placeholder
+ *              before the screenshot, for content that must not be published at
+ *              all. Sized from the element and verified to cover it. `box:
+ *              false` masks a line of text without a frame; see otp-setup.
  *
  * When in doubt, clip wider. A figure with some extra chrome around it still
  * reads fine in the manual; one that has cropped away the table the surrounding
@@ -771,6 +775,17 @@ const FIGURES = [
     // with them instead of silently capturing whichever block sits there.
     clip: '.filament-breezy-grid-section:has(.filament-breezy-grid-title:text-is("Tweefactorauthenticatie"))',
     pad: 16,
+    // The figure necessarily renders a scannable QR code and the matching key
+    // in plain text, and it is written under src/cms/public/, which the app
+    // serves without authentication. The captured secret is faker output from
+    // a dev database, so nothing real leaks today - but the mechanism
+    // publishes whatever the database holds at capture time, so cover it here
+    // rather than relying on that staying true.
+    mask: [
+      { selector: '[data-screenshot-mask="qr"]', text: 'QR-code\nverschijnt hier' },
+      // A line of text, not a placeholder for a missing graphic: no frame.
+      { selector: '[data-screenshot-mask="secret"]', text: 'Sleutel: XXXX XXXX XXXX XXXX', box: false },
+    ],
     async shoot(page) {
       // The seeded user already has a confirmed factor, so the gate would never
       // fire. Roll it back to "enrolled but not confirmed" - the state a real
@@ -811,6 +826,80 @@ const FIGURES = [
           $u->save();
         `);
       }
+    },
+  },
+  // --- Import (Excel/CSV) ---------------------------------------------------
+  // Driven with the synthetic fixtures from docs/qa/fixtures/import-mapping.
+  // Each figure starts from a fresh import page; the result figure writes
+  // three processing records into the seeded organisation.
+  {
+    name: 'import-upload',
+    file: '05_overige_functies/06_import_upload.png',
+    auth: true,
+    clip: '.fi-main',
+    maxHeight: 400,
+    async shoot(page) {
+      await gotoImport(page);
+    },
+  },
+  {
+    name: 'import-mapping',
+    file: '05_overige_functies/07_import_mapping.png',
+    auth: true,
+    clip: '.fi-main',
+    maxHeight: 900,
+    async shoot(page) {
+      await gotoImport(page);
+      await uploadSheet(page, 'data_breach_record', '01-datalekken-schoon.xlsx');
+    },
+  },
+  {
+    name: 'import-date-format',
+    file: '05_overige_functies/08_import_datumformaat.png',
+    auth: true,
+    clip: 'div.rounded-xl:has-text("Welke datum is dat")',
+    pad: 12,
+    async shoot(page) {
+      await gotoImport(page);
+      await uploadSheet(page, 'data_breach_record', '06-datalekken-ambigue-datum.csv');
+      await page.locator('text=Welke datum is dat').first().waitFor();
+    },
+  },
+  {
+    name: 'import-dry-run',
+    file: '05_overige_functies/09_import_proefdraai.png',
+    auth: true,
+    clip: '.fi-section:has-text("Resultaat proefdraai")',
+    pad: 8,
+    async shoot(page) {
+      await gotoImport(page);
+      await uploadSheet(page, 'data_breach_record', '03-datalekken-met-fouten.xlsx');
+      await page.getByRole('button', { name: /^Proefdraaien$/ }).click();
+      await page.locator('text=Resultaat proefdraai').first().waitFor({ timeout: 30000 });
+      await page.waitForLoadState('networkidle');
+    },
+  },
+  {
+    name: 'import-result',
+    file: '05_overige_functies/10_import_resultaat.png',
+    auth: true,
+    clip: '.fi-main',
+    maxHeight: 1000,
+    async shoot(page) {
+      await gotoImport(page);
+      await uploadSheet(page, 'avg_responsible_processing_record', '05-verwerkingen-met-verwerkers.csv');
+      // What a user would fill in by hand for the columns the analyser leaves open.
+      await chooseTarget(page, 'Naam verwerking', 'name');
+      await chooseTarget(page, 'Dienst', 'lookup:service');
+      await chooseTarget(page, 'Verwerker', 'processors');
+      await chooseTarget(page, 'E-mail verwerker', 'processors::email');
+      await chooseTarget(page, 'Postcode verwerker', 'processors::address.postal_code');
+      await chooseTarget(page, 'Plaats verwerker', 'processors::address.city');
+      await chooseTarget(page, 'Systeem', 'systems');
+      await page.getByRole('button', { name: /^Importeren$/ }).click();
+      await page.locator('text=Import afgerond').first().waitFor({ timeout: 60000 });
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(() => window.scrollTo(0, 0));
     },
   },
 ];
@@ -972,6 +1061,28 @@ async function gotoSeededDpia(page, step) {
   await page.waitForTimeout(400);
 }
 
+const FIXTURES = resolve(join(here, '../../docs/qa/fixtures/import-mapping'));
+
+async function gotoImport(page) {
+  await page.goto(`${BASE}/${tenantOf(page)}/import`, { waitUntil: 'networkidle' });
+  await passOtp(page);
+  await page.locator('input[type="file"]').first().waitFor({ state: 'attached', timeout: 15000 });
+}
+
+/** Choose the register, upload a fixture and wait for the review step. */
+async function uploadSheet(page, target, fixture) {
+  await page.locator('select.fi-select-input').first().selectOption(target);
+  await page.locator('input[type="file"]').first().setInputFiles(join(FIXTURES, fixture));
+  await page.locator('text=rijen gevonden').first().waitFor({ timeout: 60000 });
+  await page.waitForLoadState('networkidle');
+}
+
+/** Map one source column on the review screen. */
+async function chooseTarget(page, header, target) {
+  await page.locator(`select[wire\\:model\\.live="mapping.${header}.target"]`).selectOption(target);
+  await page.waitForLoadState('networkidle');
+}
+
 async function gotoRegister(page) {
   await page.goto(`${BASE}/${tenantOf(page)}/avg-responsible-processing-records`, {
     waitUntil: 'networkidle',
@@ -1048,6 +1159,30 @@ async function passOtp(page, email = EMAIL) {
   throw new Error(`OTP step did not pass, still at ${page.url()}`);
 }
 
+/**
+ * Cover elements that must not be published, then confirm they really are
+ * covered.
+ *
+ * The verification is the point. Painting an overlay cannot fail loudly on its
+ * own: if a selector goes stale the mask lands somewhere else, the capture
+ * reports success, and the figure ships the secret. So after painting, check
+ * each target's geometry against the masks actually on the page.
+ */
+async function applyMasks(page, masks) {
+  for (const { selector, text, ...options } of masks) {
+    const count = await page.locator(selector).count();
+    if (count === 0) throw new Error(`mask selector not found: ${selector}`);
+    await page.evaluate(
+      ([sel, label, opts]) => window.__annotate.mask(sel, label, opts),
+      [selector, text ?? '', options],
+    );
+    const covered = await page.evaluate((sel) => window.__annotate.masked(sel), selector);
+    if (!covered) {
+      throw new Error(`mask does not cover ${selector} - refusing to publish the figure`);
+    }
+  }
+}
+
 /** Crop to an element's box plus padding, clamped to the page. */
 async function clipOf(page, selector, pad = 0, maxHeight = null) {
   const el = page.locator(selector).first();
@@ -1116,6 +1251,9 @@ for (const fig of todo) {
       authedAs = wantedUser;
     }
     await fig.shoot(page);
+    // After shoot(), so the page has settled where the masked elements live,
+    // and before the screenshot, so the secret is never in the captured image.
+    if (fig.mask) await applyMasks(page, fig.mask);
 
     const outPath = join(OUT, fig.file);
     mkdirSync(dirname(outPath), { recursive: true });

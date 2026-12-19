@@ -5,7 +5,11 @@ declare(strict_types=1);
 use App\Filament\Pages\DevLogin;
 use App\Filament\Pages\Login;
 use App\Http\Middleware\EnforceOneTimePassword;
+use App\Http\Middleware\VerifyPratiqueAssertion;
 use App\Providers\FilamentServiceProvider;
+use App\Services\Authentication\AuthenticationStrategy;
+use App\Services\Authentication\AuthenticationStrategyFactory;
+use App\Services\Authentication\PratiqueAuthenticationStrategy;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Panel;
@@ -22,10 +26,25 @@ function buildPanel(string $driver): Panel
 {
     config(['auth.driver' => $driver]);
 
+    // The panel asks the bound strategy, and that binding is resolved once at
+    // boot — so swapping the config alone would leave the previous strategy in
+    // place and quietly test the wrong driver.
+    app()->forgetInstance(AuthenticationStrategy::class);
+    app()->instance(AuthenticationStrategy::class, AuthenticationStrategyFactory::make(
+        $driver,
+        app()->environment(),
+        fn (): AuthenticationStrategy => app(PratiqueAuthenticationStrategy::class),
+    ));
+
     $provider = new FilamentServiceProvider(app());
 
     return $provider->panel(Panel::make());
 }
+
+afterEach(function (): void {
+    // The strategy binding outlives a test, so put it back.
+    app()->forgetInstance(AuthenticationStrategy::class);
+});
 
 it('uses the passwordless login page under the builtin driver', function (): void {
     $panel = buildPanel('builtin');
@@ -52,6 +71,29 @@ it('enforces the one-time password gate under the builtin driver', function (): 
  * would be theatre — and enrolling one would put every local login behind an
  * authenticator app.
  */
+/*
+ * Under pratique the proxy has already authenticated the user, so the session
+ * gate is replaced wholesale: leaving Filament's Authenticate in place would send
+ * it looking for a session this driver never creates.
+ */
+it('verifies the assertion instead of a session under the pratique driver', function (): void {
+    $panel = buildPanel('pratique');
+
+    expect($panel->getAuthMiddleware())
+        ->toContain(VerifyPratiqueAssertion::class)
+        ->not->toContain(Authenticate::class)
+        ->not->toContain(EnforceOneTimePassword::class);
+});
+
+/*
+ * The proxy owns login entirely. Registering a login page here would give an
+ * unauthenticated visitor somewhere to land inside the app instead of being
+ * bounced back to the proxy.
+ */
+it('registers no login page under the pratique driver', function (): void {
+    expect(buildPanel('pratique')->getLoginRouteAction())->toBeNull();
+});
+
 it('skips the one-time password gate under the dev driver', function (): void {
     $panel = buildPanel('dev');
 
