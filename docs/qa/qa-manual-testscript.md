@@ -1,6 +1,6 @@
 # Testscript OpenVWR — Handmatige QA
 
-Dit testscript ondersteunt handmatige QA van OpenVWR. De volgorde van de secties volgt de hoofdstukken van de handleiding (`docs/handleiding/`, gepubliceerd als `src/cms/public/pdf/openvwr_handleiding.pdf`). Elke regel in een tabel heeft een uniek, doorlopend nummer.
+Dit testscript ondersteunt handmatige QA van OpenVWR. De volgorde van de secties volgt de hoofdstukken van de ingebouwde handleiding (`src/cms/app/Manual/Content/Chapters/`). Elke regel in een tabel heeft een uniek, doorlopend nummer.
 
 Vink een regel af in de kolom "Test Geslaagd" zodra de stap is uitgevoerd en het verwachte resultaat klopt. Noteer bij een afwijking of bijzonderheid altijd een toelichting in "Opmerkingen", ook als de stap slaagt maar iets opviel.
 
