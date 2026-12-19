@@ -11,11 +11,11 @@
         "autoprefixer": "^10.7.1",
         "axios": "^1.22.0",
         "laravel-vite-plugin": "^3.2.1",
-        "postcss": "^8.5.34",
+        "postcss": "^8.5.35",
         "postcss-cli": "^12.0.0",
         "postcss-nesting": "^14.0.3",
         "tailwindcss": "^3.4.1",
-        "vite": "^8.4.1"
+        "vite": "^8.4.2"
     },
     "overrides": {
         "postcss-selector-parser": "^7.1.6"
