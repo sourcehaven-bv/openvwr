@@ -175,8 +175,9 @@ it('flags an unreported breach only once the 72 hour mark has passed', function 
         'ap_reported' => false,
     ]);
 
-    expect(DataBreachProgress::for($dataBreachRecord)->needsUrgentAttention())
-        ->toBe($expected);
+    $progress = DataBreachProgress::for($dataBreachRecord);
+    expect($progress->needsUrgentAttention())->toBe($expected)
+        ->and($progress->statusLabel())->toBe(__('dashboard.breach.ap_decision_open'));
 })->with([
     'within the window' => [24, false],
     'just past the window' => [73, true],
@@ -193,5 +194,7 @@ it('never flags a reported or undated breach as urgent', function (): void {
     ]);
 
     expect(DataBreachProgress::for($reported)->needsUrgentAttention())->toBeFalse()
-        ->and(DataBreachProgress::for($undated)->needsUrgentAttention())->toBeFalse();
+        ->and(DataBreachProgress::for($undated)->needsUrgentAttention())->toBeFalse()
+        ->and(DataBreachProgress::for($reported)->statusLabel())->toBe(__('dashboard.breach.in_progress'))
+        ->and(DataBreachProgress::for($undated)->statusLabel())->toBe(__('dashboard.breach.no_discovery_date'));
 });
