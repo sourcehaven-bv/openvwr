@@ -16,6 +16,9 @@ class AvgProcessorProcessingRecordExporter extends Exporter
 {
     protected static ?string $model = AvgProcessorProcessingRecord::class;
 
+    /**
+     * @SuppressWarnings("PHPMD.ExcessiveMethodLength")
+     */
     public static function getColumns(): array
     {
         return [
