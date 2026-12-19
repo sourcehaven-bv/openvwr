@@ -66,7 +66,7 @@ class StaticWebsiteServiceProvider extends ServiceProvider
 
         $this->app->when([StaticWebsiteCheckService::class])
             ->needs('$baseUrl')
-            ->giveConfig('static-website.check_base_url');
+            ->give(static fn (): string => Config::string('static-website.check_base_url'));
         $this->app->when([StaticWebsiteCheckService::class])
             ->needs('$proxy')
             ->giveConfig('static-website.check_proxy');
