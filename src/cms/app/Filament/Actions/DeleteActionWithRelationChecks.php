@@ -19,7 +19,7 @@ class DeleteActionWithRelationChecks extends DeleteAction
 
         $this->action(function (array $data, Model $record): void {
             try {
-                $record->delete();
+                $record->getConnection()->transaction(static fn () => $record->delete());
             } catch (Throwable) {
                 Notification::make()
                     ->danger()

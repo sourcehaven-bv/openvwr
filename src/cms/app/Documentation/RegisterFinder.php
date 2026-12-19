@@ -33,7 +33,7 @@ class RegisterFinder
     public function find(mixed $panelId = null): array
     {
         $panel = is_string($panelId) && $panelId !== ''
-            ? Filament::getPanel($panelId)
+            ? Filament::getPanel($panelId) ?? throw new RuntimeException('Unknown panel: ' . $panelId)
             : Filament::getDefaultPanel();
 
         $groups = $this->navigationGroups();

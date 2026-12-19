@@ -39,7 +39,7 @@ class TransferExportBulkAction extends BulkAction
             ->modalHeading(__('transfer.export_modal_heading'))
             ->modalDescription(__('transfer.export_modal_description'))
             ->modalSubmitActionLabel(__('transfer.export_submit'))
-            ->form(static function (Collection $records): array {
+            ->schema(static function (Collection $records): array {
                 $groups = app(RelatedItemCollector::class)->collect($records);
 
                 $schema = [

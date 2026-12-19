@@ -178,9 +178,9 @@ class FilamentServiceProvider extends PanelProvider
      * Under pratique the proxy selects the organisation, so switching goes
      * through its picker. rd=/ lands on the newly selected one.
      */
-    private function switchOrganisationMenuItem(): MenuItem
+    private function switchOrganisationMenuItem(): Action
     {
-        return MenuItem::make()
+        return Action::make('switch')
             ->label(static fn (): string => __('user.switch_organisation'))
             ->icon('heroicon-o-arrows-right-left')
             ->url(static fn (): string => Config::string('auth.pratique.select_tenant_url') . '?rd=%2F')
@@ -302,7 +302,7 @@ class FilamentServiceProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->databaseNotifications()
-            ->databaseNotificationsPolling(null)
+            ->databaseNotificationsPollingInterval(null)
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

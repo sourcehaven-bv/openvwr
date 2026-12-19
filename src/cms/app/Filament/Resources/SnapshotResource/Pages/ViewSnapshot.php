@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Filament\Resources\SnapshotResource\Pages;
 
 use App\Enums\Authorization\Permission;
-use App\Enums\Snapshot\SnapshotApprovalStatus;
 use App\Facades\Authentication;
 use App\Facades\Authorization;
 use App\Filament\Actions\ExportToPdfAction;
@@ -13,6 +12,7 @@ use App\Filament\Infolists\Tabs\Snapshot\ViewApprovalTab;
 use App\Filament\Infolists\Tabs\Snapshot\ViewHistoryTab;
 use App\Filament\Infolists\Tabs\Snapshot\ViewInfoTab;
 use App\Filament\Resources\SnapshotResource;
+use App\Models\Builders\SnapshotApprovalBuilder;
 use App\Models\Snapshot;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -21,7 +21,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\On;
 use Webmozart\Assert\Assert;
 
@@ -142,9 +141,8 @@ class ViewSnapshot extends ViewRecord
     {
         return Snapshot::tenantQuery()
             ->whereNot('id', $current->id->toString())
-            ->whereHas('snapshotApprovals', static function (Builder $query): void {
-                $query->where('assigned_to', Authentication::user()->id)
-                    ->whereNotIn('status', SnapshotApprovalStatus::signed());
+            ->whereHas('snapshotApprovals', static function (SnapshotApprovalBuilder $query): void {
+                $query->unsigned()->assignedTo(Authentication::user());
             })
             ->first();
     }

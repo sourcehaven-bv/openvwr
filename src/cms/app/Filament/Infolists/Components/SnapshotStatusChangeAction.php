@@ -40,7 +40,7 @@ class SnapshotStatusChangeAction extends Action
             ->visible(static function (Snapshot $record): bool {
                 return self::getTransitionableStates($record) !== [];
             })
-            ->form(static function (Snapshot $record): array {
+            ->schema(static function (Snapshot $record): array {
                 return [
                     Radio::make('state')
                         ->label(__('snapshot.status_change_target'))

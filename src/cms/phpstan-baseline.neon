@@ -44,15 +44,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method form\(\) of class Filament\\Actions\\Action\:
-				Use `schema\(\) instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: app/Filament/Actions/TransferExportBulkAction.php
-
-		-
-			message: '''
 				#^Call to method content\(\) of deprecated class Filament\\Forms\\Components\\Placeholder\:
 				Use `TextEntry` with the `state\(\)` method instead\.$#
 			'''
@@ -149,15 +140,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: app/Filament/Forms/Components/Upload/PosterFileField.php
-
-		-
-			message: '''
-				#^Call to deprecated method form\(\) of class Filament\\Actions\\Action\:
-				Use `schema\(\) instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: app/Filament/Infolists/Components/SnapshotStatusChangeAction.php
 
 		-
 			message: '''
