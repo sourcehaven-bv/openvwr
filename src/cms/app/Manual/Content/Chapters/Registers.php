@@ -7,6 +7,7 @@ namespace App\Manual\Content\Chapters;
 use App\Enums\Authorization\Role;
 use App\Manual\Chapter;
 use App\Manual\FeatureGate;
+use App\Manual\Fragment;
 use App\Manual\Topic;
 
 /**
@@ -34,13 +35,24 @@ final class Registers
         return new Topic(
             id: 'verwerkingsregisters',
             title: 'Verwerkingsregisters',
-            body: <<<'MARKDOWN'
+            body: [
+                <<<'MARKDOWN'
                 ![Registers](/handleiding/02_registers/01_avg-responsible-processing-records.png)
 
                 Na het inloggen komt u in OpenVWR en ziet u links in het scherm het
-                navigatiemenu. Bovenaan staan de registers: AVG Verantwoordelijke
-                Verwerkingen en AVG Verwerker Verwerkingen.
-
+                navigatiemenu. Bovenaan staan de registers: Verwerkingen AVG
+                verantwoordelijke en Verwerkingen AVG verwerker.
+                MARKDOWN,
+                new Fragment(
+                    <<<'MARKDOWN'
+                    Daaronder staat het register Verwerkingen WPG verantwoordelijke, voor
+                    verwerkingen die onder de Wet politiegegevens (Wpg) vallen. Het werkt zoals
+                    hieronder beschreven; de verschillen staan bij
+                    [Verwerkingen WPG verantwoordelijke](#wpg-register).
+                    MARKDOWN,
+                    FeatureGate::WPG,
+                ),
+                <<<'MARKDOWN'
                 In deze registers kunnen verwerkingen toegevoegd worden. Na het klikken op een
                 register verschijnt er een overzicht van de verwerkingen in het register met
                 de volgende kolommen waarop u de tabel kunt sorteren:
@@ -82,6 +94,7 @@ final class Registers
                 > verwerkingen in te voeren met grotendeels dezelfde eigenschappen: u hoeft
                 > alleen maar de velden te wijzigen waar de verwerkingen niet overeenkomen.
                 MARKDOWN,
+            ],
             roles: [
                 Role::INPUT_PROCESSOR,
                 Role::CHIEF_PRIVACY_OFFICER,
@@ -99,18 +112,30 @@ final class Registers
     {
         return new Topic(
             id: 'wpg-register',
-            title: 'WPG Verantwoordelijke Verwerkingen',
+            title: 'Verwerkingen WPG verantwoordelijke',
             body: <<<'MARKDOWN'
-                Naast de AVG-registers kent OpenVWR het register WPG Verantwoordelijke
-                Verwerkingen, voor verwerkingen die onder de Wet politiegegevens vallen.
+                Naast de AVG-registers kent OpenVWR het register Verwerkingen WPG
+                verantwoordelijke, voor verwerkingen die onder de Wet politiegegevens (Wpg)
+                vallen in plaats van onder de AVG.
 
-                Het register werkt op identieke wijze als de AVG-verwerkingsregisters: u ziet
-                dezelfde kolommen in het overzicht, en op de detailpagina legt u de gegevens
-                van de verwerking op dezelfde manier vast. Ook het goedkeuringsproces, labels,
-                import en export werken er hetzelfde.
+                Het register werkt zoals de [Verwerkingsregisters](#verwerkingsregisters): u
+                ziet dezelfde kolommen in het overzicht, en u maakt een verwerking aan met de
+                knop "Verwerking aanmaken". Ook het goedkeuringsproces, labels, import en
+                export werken er hetzelfde.
 
-                Bij het WPG-register hoort een eigen opzoeklijst, die u beheert zoals de
-                andere opzoeklijsten.
+                De detailpagina heeft wel een aantal eigen domeinen:
+
+                - bij *Doel & grondslag* kiest u een of meer doelen uit de Wpg, zoals artikel
+                  8 (de dagelijkse politietaak);
+                - bij *Ontvanger* geeft u aan op grond van welk artikel uit de Wpg gegevens
+                  worden verstrekt;
+                - *Bijzondere politiegegevens* en *Categorieën betrokkenen* (zoals verdachten
+                  en slachtoffers) staan op de plaats van *Betrokkenen en gegevens*. Een
+                  bewaartermijn per gegeven vult u hier dus niet in;
+                - de domeinen *Doorgifte* en *Publiceren* ontbreken.
+
+                Bij het register hoort een eigen opzoeklijst, *WPG Verwerking Diensten*. Die
+                beheert u zoals de andere [Opzoeklijsten](#opzoeklijsten).
                 MARKDOWN,
             roles: [
                 Role::INPUT_PROCESSOR,
@@ -132,9 +157,30 @@ final class Registers
             id: 'algoritmes',
             title: 'Algoritmes',
             body: <<<'MARKDOWN'
-                Het algoritmeregister werkt op identieke wijze als de verwerkingregisters. In
-                de overzichtstabel zijn dezelfde kolommen zichtbaar omdat ze deze
-                eigenschappen delen met de verwerkingen.
+                In het algoritmeregister legt u vast welke algoritmes uw organisatie gebruikt.
+                Overheidsorganisaties leggen daarmee verantwoording af over geautomatiseerde
+                besluitvorming: burgers en volksvertegenwoordigers kunnen zo zien waar een
+                algoritme wordt ingezet, waarvoor, en wie ervoor verantwoordelijk is.
+
+                Daarnaast bestaat het landelijke
+                [Algoritmeregister](https://algoritmes.overheid.nl/) van de Nederlandse
+                overheid, waarin organisaties hun algoritmes publiceren. De velden in OpenVWR
+                sluiten daarop aan: u legt per algoritme een *thema*, een *status* en een
+                *publicatiecategorie* vast, net als in dat register.
+
+                > **Let op**: OpenVWR levert niets automatisch aan het landelijke
+                > Algoritmeregister. Publiceren daar is een aparte stap, die u zelf zet. Wat u
+                > hier vastlegt is uw eigen registratie; gebruik die als bron voor de
+                > publicatie, niet als vervanging ervan.
+
+                Verder werkt het algoritmeregister op identieke wijze als de
+                verwerkingsregisters. In de overzichtstabel zijn dezelfde kolommen zichtbaar
+                omdat ze deze eigenschappen delen met de verwerkingen, en een algoritme
+                doorloopt hetzelfde goedkeuringsproces.
+
+                > **Hint**: Verwerkt een algoritme persoonsgegevens, dan hoort daar vaak ook
+                > een verwerking bij. Leg beide vast en geef ze hetzelfde label, dan houdt u
+                > ze bij elkaar. Zie [Labels toekennen](#labels-toekennen).
                 MARKDOWN,
             roles: [
                 Role::INPUT_PROCESSOR,

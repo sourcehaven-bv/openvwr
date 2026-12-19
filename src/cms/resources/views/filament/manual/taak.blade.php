@@ -21,10 +21,12 @@
         'manual-rolegate--ok' => $capability === TaskCapability::PERFORM,
         'manual-rolegate--blocked' => $capability === TaskCapability::NONE,
     ])>
+        @php $roleName = $this->decidingRoleName(); @endphp
+
         @if ($capability === TaskCapability::PERFORM)
-            {{ __('manual.role_can_perform') }}
+            {{ __('manual.role_can_perform', ['role' => $roleName]) }}
         @elseif ($capability === TaskCapability::READ)
-            {{ __('manual.role_can_read') }}
+            {{ __('manual.role_can_read', ['role' => $roleName]) }}
         @else
             {{ __('manual.role_cannot') }}
             @php $roles = $this->manual()->topic('rollen'); @endphp
@@ -39,7 +41,7 @@
     <p class="manual-detail__intro">{{ $task->intro }}</p>
 
     <ol class="manual-steps">
-        @foreach ($task->steps as $step)
+        @foreach ($task->visibleSteps() as $step)
             <li class="manual-steps__item">
                 <h2 class="manual-steps__title">{{ $step->title }}</h2>
                 <p class="manual-steps__body">{{ $step->body }}</p>

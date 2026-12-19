@@ -75,6 +75,9 @@ class FormHelper
         };
     }
 
+    /**
+     * @return Closure(Get): bool
+     */
     public static function isFieldEnabled(string $name): Closure
     {
         return static function (Get $get) use ($name): bool {
