@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Tests\Unit\Config;
 
 use Closure;
+use Dotenv\Repository\Adapter\ArrayAdapter;
+use Dotenv\Repository\RepositoryBuilder;
 use Illuminate\Support\Env;
+use ReflectionProperty;
 use Tests\TestCase;
 
 use function beforeEach;
 use function config_path;
 use function expect;
 use function it;
-use function putenv;
 use function uses;
 
 uses(TestCase::class);
@@ -28,37 +30,25 @@ beforeEach(function (): void {
      * @return array<string, mixed>
      */
     $this->loadStaticWebsiteConfig = static function (array $environment): array {
-        $forget = static function (string $name): void {
-            Env::getRepository()->clear($name);
-            putenv($name);
-        };
-
-        $originalValues = [];
-
+        // CI workers inherit immutable variables from the parent process.
+        // Load this config against a private, in-memory environment instead.
+        $repository = RepositoryBuilder::createWithNoAdapters()
+            ->addAdapter(ArrayAdapter::class)
+            ->make();
         foreach ($environment as $name => $value) {
-            $originalValues[$name] = Env::getRepository()->get($name);
-
-            if ($value === false) {
-                $forget($name);
-
-                continue;
+            if ($value !== false) {
+                $repository->set($name, $value);
             }
-
-            Env::getRepository()->set($name, $value);
         }
+
+        $original = Env::getRepository();
+        $property = new ReflectionProperty(Env::class, 'repository');
+        $property->setValue(null, $repository);
 
         try {
             return require config_path('static-website.php');
         } finally {
-            foreach ($originalValues as $name => $originalValue) {
-                if ($originalValue === null) {
-                    $forget($name);
-
-                    continue;
-                }
-
-                Env::getRepository()->set($name, $originalValue);
-            }
+            $property->setValue(null, $original);
         }
     };
 });
