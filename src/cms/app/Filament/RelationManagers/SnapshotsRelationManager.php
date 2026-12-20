@@ -17,6 +17,8 @@ use App\Models\States\Snapshot\Concept;
 use Filament\Facades\Filament;
 use Filament\Tables\Actions\Action;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 use Livewire\Features\SupportEvents\Event;
 use Webmozart\Assert\Assert;
@@ -32,6 +34,13 @@ class SnapshotsRelationManager extends RelationManager
     protected static string $resource = SnapshotResource::class;
 
     public const REFRESH_TABLE_EVENT = 'refresh-snapshots-table-event';
+
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return parent::canViewForRecord($ownerRecord, $pageClass)
+            || (Authorization::hasPermission(Permission::SNAPSHOT_APPROVAL_UPDATE_PERSONAL)
+                && Gate::allows('view', $ownerRecord));
+    }
 
     public function table(Table $table): Table
     {

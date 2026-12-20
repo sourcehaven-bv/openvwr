@@ -185,11 +185,14 @@ it('lists all versions on the record but links only the invited one', function (
     $invited = createInvitedSnapshot($organisation, $user, WpgProcessingRecord::class);
     $olderVersion = createOlderVersion($invited);
 
-    $this->withFilamentSession($user, $organisation)
-        ->createLivewireTestable(SnapshotsRelationManager::class, [
-            'ownerRecord' => $invited->snapshotSource,
-            'pageClass' => ViewWpgProcessingRecord::class,
-        ])
+    $this->withFilamentSession($user, $organisation);
+    expect(SnapshotsRelationManager::canViewForRecord($invited->snapshotSource, ViewWpgProcessingRecord::class))
+        ->toBeTrue();
+
+    $this->createLivewireTestable(SnapshotsRelationManager::class, [
+        'ownerRecord' => $invited->snapshotSource,
+        'pageClass' => ViewWpgProcessingRecord::class,
+    ])
         ->assertCanSeeTableRecords([$invited, $olderVersion])
         ->assertSeeHtml(ViewSnapshot::getUrl(['record' => $invited]))
         ->assertDontSeeHtml(ViewSnapshot::getUrl(['record' => $olderVersion]));
