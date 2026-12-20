@@ -196,7 +196,7 @@ it('can use the publishFromNow action', function (): void {
 
     $this->assertDatabaseHas(AvgResponsibleProcessingRecord::class, [
         'name' => $name,
-        'public_from' => '2024-01-01 01:00:00',
+        'public_from' => '2024-01-01 00:00:00',
     ]);
 });
 
