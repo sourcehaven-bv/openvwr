@@ -293,13 +293,13 @@
  * container and the badge is drawn on the inner span instead, which is the
  * element that knows its colour.
  */
-.choices__list--multiple .choices__item:has(.fi-label-swatch) {
+.fi-select-input-value-badges-ctn .fi-badge:has(.fi-label-swatch) {
     background-color: transparent;
     padding: 0;
     --tw-ring-color: transparent;
 }
 
-.choices__list--multiple .fi-label-swatch {
+.fi-select-input-value-badges-ctn .fi-label-swatch {
     @apply rounded-md text-xs font-medium ring-1 ring-inset;
     padding: 0.25rem 0.5rem;
     background-color: rgb(var(--fi-label-color-50));
@@ -307,7 +307,7 @@
     --tw-ring-color: rgba(var(--fi-label-color-600), 0.1);
 }
 
-.dark .choices__list--multiple .fi-label-swatch {
+.dark .fi-select-input-value-badges-ctn .fi-label-swatch {
     background-color: rgba(var(--fi-label-color-400), 0.1);
     color: rgb(var(--fi-label-color-400));
     --tw-ring-color: rgba(var(--fi-label-color-400), 0.3);
@@ -317,14 +317,19 @@
  * Inside a coloured chip the dot is redundant: the badge already carries the
  * colour, and a dot in the same hue on top of it only adds noise.
  */
-.choices__list--multiple .fi-label-swatch__dot {
+.fi-select-input-value-badges-ctn .fi-label-swatch__dot {
     display: none;
 }
 
 /* The relation pickers offer the most recently edited records under a heading
    that explains that ordering; this keeps the heading a quiet label rather
    than something that competes with the options themselves. */
-.choices__list .choices__group .choices__heading {
+.fi-select-input-option-group {
     @apply text-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500;
     padding: 0.5rem 1rem 0.25rem;
+}
+
+/* The table shows each selected record and has its own remove buttons. */
+.fi-relation-table .fi-select-input-value-badges-ctn .fi-badge {
+    display: none;
 }

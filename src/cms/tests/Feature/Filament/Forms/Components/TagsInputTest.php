@@ -77,3 +77,13 @@ it('does not label selected labels from another organisation', function (): void
 
     expect($tagsInput->getOptionLabels())->toBe([]);
 });
+
+it('lists recent tags only from the active organisation', function (): void {
+    $other = Tag::factory()->create();
+    $organisation = OrganisationTestHelper::create();
+    $tag = Tag::factory()->recycle($organisation)->create();
+    $this->asFilamentOrganisationUser($organisation);
+
+    $options = TagsInput::groupedTagOptions()[__('general.picker_recent')];
+    expect($options)->toHaveKey($tag->id->toString())->not->toHaveKey($other->id->toString());
+});

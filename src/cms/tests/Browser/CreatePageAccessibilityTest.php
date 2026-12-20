@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Enums\Authorization\Permission;
 use App\Enums\RegisterLayout;
 use App\Filament\Resources\DataBreachRecordResource;
+use App\Filament\Resources\TagResource;
+use App\Models\Responsible;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
 
@@ -30,7 +32,7 @@ it('links a validation error to the field it belongs to', function (): void {
         Permission::cases(),
         ['register_layout' => RegisterLayout::ONE_PAGE],
     );
-    $url = DataBreachRecordResource::getUrl('create', isAbsolute: false, tenant: $organisation);
+    $url = TagResource::getUrl('create', isAbsolute: false, tenant: $organisation);
 
     // axe can not see this, the error state only exists after a failed submit.
     $errorIsReachableFromField = <<<'JS'
@@ -49,4 +51,25 @@ it('links a validation error to the field it belongs to', function (): void {
         ->assertPathIs($url)
         ->click(__('general.create_form_action_label'))
         ->assertScript($errorIsReachableFromField);
+});
+
+it('links and removes a responsible party through the relation picker', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisationWithPermissions(
+        $organisation,
+        Permission::cases(),
+        ['register_layout' => RegisterLayout::ONE_PAGE],
+    );
+    Responsible::factory()->recycle($organisation)->create(['name' => 'Testorganisatie']);
+    $url = DataBreachRecordResource::getUrl('create', isAbsolute: false, tenant: $organisation);
+    $picker = '[data-relation="data.responsible_id"]';
+
+    $this->loginAs($user, $url)
+        ->assertPathIs($url)
+        ->click($picker . ' .fi-select-input-btn')
+        ->click('Testorganisatie')
+        ->assertVisible($picker . ' tbody tr')
+        ->click($picker . ' tbody button')
+        ->assertMissing($picker . ' tbody tr')
+        ->assertNoJavaScriptErrors();
 });

@@ -6,6 +6,7 @@ use App\Enums\RegisterLayout;
 use App\Filament\Resources\DataBreachRecord\Pages\CreateDataBreachRecord;
 use App\Filament\Resources\DataBreachRecord\Pages\ListDataBreachRecords;
 use App\Models\DataBreachRecord;
+use Filament\Tables\Filters\SelectFilter;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
 
@@ -18,6 +19,7 @@ it('loads the list page', function (): void {
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ListDataBreachRecords::class)
+        ->assertTableFilterExists('state', static fn (SelectFilter $filter): bool => $filter->getOptions() !== [])
         ->assertCanSeeTableRecords($dataBreachRecords);
 });
 
