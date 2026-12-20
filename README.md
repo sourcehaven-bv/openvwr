@@ -248,7 +248,15 @@ You can use the testing database (which is available by default), which requires
 
 1. Bash into the sail-container: `php artisan sail`
 2. Run `DB_DATABASE=testing php artisan migrate:fresh --seed` to (re)run all migrations and default seeders
-3. Run the test: `php artisan test` (optionally with the `--coverage` parameter)
+3. Run `php artisan test --testsuite=Unit,Feature` (optionally with `--coverage`).
+
+#### Browser and accessibility tests
+
+From `src/cms`, use Node.js 24 as in CI. Run `npm ci`, `npm run build` and
+`npx playwright install chromium` in the environment where Pest runs. On a
+minimal Linux image, use `npx playwright install --with-deps chromium`.
+Run `DB_DATABASE=testing composer test-browser` with the migrated test database.
+The browser suite uses the built assets even if a Vite dev server is running.
 
 #### Alternative
 Execute the following bin script to run all CI checks: `./bin/ci-local`

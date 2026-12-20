@@ -17,7 +17,7 @@ echo -e "\n${YELLOW}===[ PHPStan ]======${NC}"
 "$SAIL" bin phpstan
 
 echo -e "\n${YELLOW}===[ Mess Detector ]======${NC}"
-"$SAIL" bin phpmd app github ./phpmd.xml && echo "✓ ok"
+"$SAIL" bin phpmd analyze app --format github --ruleset ./phpmd.xml && echo "✓ ok"
 
 echo -e "\n${YELLOW}===[ Pest ]======${NC}"
-XDEBUG_MODE=coverage "$SAIL" pest --coverage --min=100
+XDEBUG_MODE=coverage "$SAIL" pest --testsuite=Unit,Feature --coverage --min=100

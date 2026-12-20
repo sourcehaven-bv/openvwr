@@ -222,8 +222,8 @@ dev-restart name:
 dev-native-login email="admin@example.com":
     cd src/cms && {{native_env}} "$(brew --prefix php@8.4)/bin/php" artisan dev:login-link --email={{email}}
 
-# Run the test suite natively (needs PHP 8.4; 8.5 fails on UUID casts)
-test-native +args="":
+# Run the unit and feature suites natively, or pass --testsuite=Browser
+test-native +args="--testsuite=Unit,Feature":
     cd src/cms && {{native_env}} "$(brew --prefix php@8.4)/bin/php" -d memory_limit=4G ./vendor/bin/pest {{args}}
 
 # Rebuild the native database from scratch and reseed
@@ -272,15 +272,15 @@ dev-build:
 
 # Run tests
 test:
-    cd src/cms && ./vendor/bin/sail exec laravel.test ./vendor/bin/pest
+    cd src/cms && ./vendor/bin/sail exec laravel.test ./vendor/bin/pest --testsuite=Unit,Feature
 
 # Run specific test
 test-filter filter:
-    cd src/cms && ./vendor/bin/sail exec laravel.test ./vendor/bin/pest --filter {{filter}}
+    cd src/cms && ./vendor/bin/sail exec laravel.test ./vendor/bin/pest --testsuite=Unit,Feature --filter {{filter}}
 
 # Run tests with coverage
 test-coverage:
-    cd src/cms && ./vendor/bin/sail exec laravel.test ./vendor/bin/pest --coverage
+    cd src/cms && ./vendor/bin/sail exec laravel.test ./vendor/bin/pest --testsuite=Unit,Feature --coverage
 
 # View logs
 dev-logs:
@@ -320,7 +320,7 @@ ci-phpstan:
 # Run mess detector (phpmd)
 ci-phpmd:
     @echo "🔍 Running mess detector..."
-    cd src/cms && ./vendor/bin/phpmd app github ./phpmd.xml
+    cd src/cms && ./vendor/bin/phpmd analyze app --format github --ruleset ./phpmd.xml
 
 # Run all checks and auto-fix what can be fixed
 ci-check: ci-fix ci-phpstan ci-phpmd test
