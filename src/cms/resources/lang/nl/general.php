@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'skip_to_content' => 'Direct naar inhoud',
     'id' => 'ID',
     'created_at' => 'Aangemaakt op',
     'review_at' => 'Periodieke review',

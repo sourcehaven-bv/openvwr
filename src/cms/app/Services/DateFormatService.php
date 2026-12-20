@@ -19,6 +19,11 @@ class DateFormatService
     // https://momentjs.com/docs/#/parsing/string-format/
     public const FORMAT_ISO_SENTENCE = 'D MMMM YYYY HH:mm';
 
+    public static function toTime(CarbonImmutable $date): string
+    {
+        return self::format($date, 'H:i');
+    }
+
     public static function toFilename(CalendarDate|CarbonImmutable $date): string
     {
         return self::format($date, self::FORMAT_FILENAME);

@@ -9,6 +9,7 @@ use App\Filament\Pages\ProcessingRecordEditRecord;
 use App\Filament\Resources\DataBreachRecord\Pages\Concerns\HasDataBreachRecordWorkflowActions;
 use App\Filament\Resources\DataBreachRecord\Pages\Contracts\RefreshesDataBreachRecordWorkflow;
 use App\Filament\Resources\DataBreachRecordResource;
+use App\Filament\Resources\Pages\Concerns\HasDraftAutosave;
 use App\Models\DataBreachRecord;
 use App\Services\Notification\DataBreachNotificationService;
 use Filament\Actions\Action;
@@ -21,6 +22,7 @@ use function sprintf;
 
 class EditDataBreachRecord extends ProcessingRecordEditRecord implements RefreshesDataBreachRecordWorkflow
 {
+    use HasDraftAutosave;
     use HasDataBreachRecordWorkflowActions;
 
     protected static string $resource = DataBreachRecordResource::class;
@@ -73,5 +75,12 @@ class EditDataBreachRecord extends ProcessingRecordEditRecord implements Refresh
         /** @var DataBreachNotificationService $dataBreachNotificationService */
         $dataBreachNotificationService = App::get(DataBreachNotificationService::class);
         $dataBreachNotificationService->sendNotifications($dataBreachRecord);
+    }
+
+    protected function afterSave(): void
+    {
+        parent::afterSave();
+
+        $this->deleteDraft();
     }
 }
