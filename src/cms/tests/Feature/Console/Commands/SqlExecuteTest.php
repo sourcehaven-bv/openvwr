@@ -6,10 +6,16 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\Storage;
 use Tests\Helpers\ConfigTestHelper;
 
-it('can run the artisan sql-execute command', function (): void {
-    $this->mock(DatabaseManager::class)
-        ->shouldReceive('unprepared')
-        ->times(171);
+it('executes each SQL file in version and filename order', function (): void {
+    $storage = Storage::fake(ConfigTestHelper::get('sql-generator.filesystem_disk'));
+    $storage->put('v1.10.0/0001.sql', 'SELECT 3');
+    $storage->put('v1.2.0/0002.sql', 'SELECT 2');
+    $storage->put('v1.2.0/0001.sql', 'SELECT 1');
+
+    $database = $this->mock(DatabaseManager::class);
+    foreach (['SELECT 1', 'SELECT 2', 'SELECT 3'] as $query) {
+        $database->shouldReceive('unprepared')->with($query)->once()->ordered();
+    }
 
     $this->artisan('sql-execute')
         ->assertSuccessful();
