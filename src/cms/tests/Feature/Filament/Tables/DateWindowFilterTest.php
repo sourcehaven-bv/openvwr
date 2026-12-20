@@ -22,7 +22,7 @@ it('narrows the register to records whose review date has passed', function (): 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(
             ListAvgResponsibleProcessingRecords::class,
-            queryParameters: ['tableFilters' => ['review_at' => ['value' => DateWindowFilter::OVERDUE]]],
+            queryParameters: ['filters' => ['review_at' => ['value' => DateWindowFilter::OVERDUE]]],
         )
         ->assertCanSeeTableRecords([$overdue])
         ->assertCanNotSeeTableRecords([$upcoming]);
@@ -44,7 +44,7 @@ it('narrows the register to records coming up for review', function (): void {
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(
             ListAvgResponsibleProcessingRecords::class,
-            queryParameters: ['tableFilters' => ['review_at' => ['value' => DateWindowFilter::SOON]]],
+            queryParameters: ['filters' => ['review_at' => ['value' => DateWindowFilter::SOON]]],
         )
         ->assertCanSeeTableRecords([$upcoming])
         ->assertCanNotSeeTableRecords([$overdue, $distant]);
@@ -60,7 +60,7 @@ it('excludes records without a review date from both windows', function (string 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(
             ListAvgResponsibleProcessingRecords::class,
-            queryParameters: ['tableFilters' => ['review_at' => ['value' => $window]]],
+            queryParameters: ['filters' => ['review_at' => ['value' => $window]]],
         )
         ->assertCanNotSeeTableRecords([$withoutReviewDate]);
 })->with([
@@ -83,7 +83,7 @@ it('leaves the register untouched when no window is chosen', function (): void {
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(
             ListAvgResponsibleProcessingRecords::class,
-            queryParameters: ['tableFilters' => ['review_at' => ['value' => '']]],
+            queryParameters: ['filters' => ['review_at' => ['value' => '']]],
         )
         ->assertCanSeeTableRecords([$overdue, $upcoming]);
 });

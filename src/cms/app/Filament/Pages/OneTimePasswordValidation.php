@@ -17,6 +17,7 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\Concerns\InteractsWithFormActions;
 use Filament\Pages\SimplePage;
+use Filament\Schemas\Schema;
 use Illuminate\Http\RedirectResponse;
 use Livewire\Attributes\Url;
 use Livewire\Features\SupportRedirects\Redirector;
@@ -33,8 +34,8 @@ class OneTimePasswordValidation extends SimplePage
     use WithRateLimiting;
 
     private AuthenticationService $authenticationService;
-    protected static string $view = 'filament.pages.one-time-password-validation';
-    public ?string $code;
+    protected string $view = 'filament.pages.one-time-password-validation';
+    public ?string $code = null;
 
     #[Url]
     public ?string $next;
@@ -79,15 +80,15 @@ class OneTimePasswordValidation extends SimplePage
         redirect()->to($homeUrl);
     }
 
-    protected function getFormSchema(): array
+    public function form(Schema $schema): Schema
     {
-        return [
+        return $schema->components([
             TextInput::make('code')
                 ->label(__('user.one_time_password.code'))
                 ->required()
                 ->extraInputAttributes(['class' => 'text-center', 'autocomplete' => 'one-time-code'])
                 ->autofocus(),
-        ];
+        ]);
     }
 
     protected function hasFullWidthFormActions(): bool
@@ -125,7 +126,13 @@ class OneTimePasswordValidation extends SimplePage
             return null;
         }
 
-        if (!$this->hasValidCode()) {
+        $form = $this->getSchema('form');
+        Assert::isInstanceOf($form, Schema::class);
+
+        $code = $form->getState()['code'];
+        Assert::string($code);
+
+        if (!$this->hasValidCode($code)) {
             $this->addError('code', __('user.profile.one_time_password.confirmation.invalid_code'));
 
             return null;
@@ -137,18 +144,17 @@ class OneTimePasswordValidation extends SimplePage
         return redirect()->to($path);
     }
 
-    private function hasValidCode(): bool
+    private function hasValidCode(string $code): bool
     {
-        Assert::string($this->code);
         $user = $this->authenticationService->user();
 
-        return Otp::verifyCode(Code::fromString($this->code), $user);
+        return Otp::verifyCode(Code::fromString($code), $user);
     }
 
     private function getAuthenticateFormAction(): Action
     {
         return Action::make('authenticate')
-            ->label(__('filament-panels::pages/auth/login.form.actions.authenticate.label'))
+            ->label(__('filament-panels::auth/pages/login.form.actions.authenticate.label'))
             ->submit('authenticate');
     }
 }

@@ -152,7 +152,7 @@ trait HasDraftAutosave
         $record = $this->record;
         Assert::isInstanceOf($record, Model::class);
 
-        $key = $record->getKey();
+        $key = $record->getAttribute('id');
         Assert::isInstanceOf($key, UuidInterface::class);
 
         return $key->toString();

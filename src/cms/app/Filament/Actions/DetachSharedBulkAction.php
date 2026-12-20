@@ -7,7 +7,7 @@ namespace App\Filament\Actions;
 use App\Components\Uuid\UuidInterface;
 use App\Models\Contracts\TenantAware;
 use App\Observers\Concerns\DetachesSharedRecords;
-use Filament\Tables\Actions\DetachBulkAction;
+use Filament\Actions\DetachBulkAction;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -37,7 +37,7 @@ class DetachSharedBulkAction extends DetachBulkAction
                 Assert::isInstanceOf($owner, TenantAware::class);
 
                 $relatedIds = $records->map(static function (Model $record): string {
-                    $relatedId = $record->getKey();
+                    $relatedId = $record->getAttribute('id');
                     Assert::isInstanceOf($relatedId, UuidInterface::class);
 
                     return $relatedId->toString();

@@ -10,6 +10,9 @@ use App\Models\Snapshot;
 
 use function __;
 
+/**
+ * @extends Resource<Snapshot>
+ */
 class SnapshotResource extends Resource
 {
     protected static ?string $model = Snapshot::class;

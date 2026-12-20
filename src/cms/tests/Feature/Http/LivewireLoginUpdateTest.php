@@ -13,8 +13,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
-
-use function Pest\Livewire\livewire;
+use Livewire\Livewire;
 
 /*
  * A login form submits through POST /livewire/update before anyone is logged
@@ -22,7 +21,7 @@ use function Pest\Livewire\livewire;
  * page (pratique). Under builtin and dev the gate is Authenticate, which would
  * refuse the very request that logs the user in.
  *
- * livewire() never touches that route: it calls the component directly. So
+ * Livewire::test() never touches that route: it calls the component directly. So
  * these tests take the component's snapshot and post it to the real route,
  * with the route's real middleware.
  */
@@ -43,9 +42,9 @@ function useDriver(string $driver): void
 /** @param array<string, string> $updates */
 function submitThroughUpdateRoute(string $component, array $updates): TestResponse
 {
-    $snapshot = livewire($component)->snapshot;
+    $snapshot = Livewire::test($component)->snapshot;
 
-    // livewire() logs nobody in, but reset the guard so the request below is
+    // Livewire::test() logs nobody in, but reset the guard so the request below is
     // unauthenticated whatever the component did while mounting.
     Auth::forgetGuards();
 

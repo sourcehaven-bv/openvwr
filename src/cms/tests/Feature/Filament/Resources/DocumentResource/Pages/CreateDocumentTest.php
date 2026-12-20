@@ -7,6 +7,7 @@ use App\Filament\Resources\DocumentResource\Pages\CreateDocument;
 use App\Models\Document;
 use App\Models\DocumentType;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
 
 it('loads the create page', function (): void {
@@ -79,7 +80,7 @@ it('hides the notify_at_expires_at action if expires_at not set', function (): v
             'expires_at' => null,
             'document_type_id' => $documentType->id,
         ])
-        ->assertFormComponentActionHidden('notify_at', 'notify_at_expires_at');
+        ->assertActionDoesNotExist(TestAction::make('notify_at_expires_at')->schemaComponent('notify_at', 'form'));
 });
 
 it('can use the notify_at_1_month_before action', function (): void {
@@ -123,7 +124,9 @@ it('hides the notify_at_1_month_before action if expires_at not set', function (
             'expires_at' => null,
             'document_type_id' => $documentType->id,
         ])
-        ->assertFormComponentActionHidden('notify_at', 'notify_at_1_month_before');
+        ->assertActionDoesNotExist(
+            TestAction::make('notify_at_1_month_before')->schemaComponent('notify_at', 'form'),
+        );
 });
 
 it('can use the notify_at_3_months_before action', function (): void {
@@ -167,5 +170,7 @@ it('hides the notify_at_3_months_before action if expires_at not set', function 
             'expires_at' => null,
             'document_type_id' => $documentType->id,
         ])
-        ->assertFormComponentActionHidden('notify_at', 'notify_at_3_months_before');
+        ->assertActionDoesNotExist(
+            TestAction::make('notify_at_3_months_before')->schemaComponent('notify_at', 'form'),
+        );
 });

@@ -44,7 +44,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
           registry-url: "https://npm.pkg.github.com"
           cache-dependency-path: "**/package-lock.json"
@@ -108,7 +108,14 @@ jobs:
         run: vendor/bin/phpmd analyze app --format github --ruleset ./phpmd.xml
 
       - name: Phpunit
-        run: php artisan test --parallel --coverage --min=100 --log-junit=reports/report-phpunit.xml --coverage-clover=reports/coverage-phpunit.xml
+        run: php artisan test --parallel --testsuite=Unit,Feature --coverage --min=100 --log-junit=reports/report-phpunit.xml --coverage-clover=reports/coverage-phpunit.xml
+        env:
+          DB_PORT: ${{ job.services.postgres.ports[5432] }}
+
+      - name: Browser and accessibility tests
+        run: |
+          npx playwright install --with-deps chromium
+          vendor/bin/pest --testsuite=Browser
         env:
           DB_PORT: ${{ job.services.postgres.ports[5432] }}
 
@@ -174,7 +181,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
           registry-url: "https://npm.pkg.github.com"
           cache-dependency-path: "**/package-lock.json"

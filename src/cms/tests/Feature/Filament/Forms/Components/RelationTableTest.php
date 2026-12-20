@@ -331,12 +331,12 @@ it('sends the heading and the recent records to the javascript control', functio
             'record' => $processingRecord->getRouteKey(),
         ])
         ->assertFormFieldExists('systems', static function (RelationTable $field): bool {
-            // choices.js draws the heading from this shape; without the
+            // Filament draws the heading from this shape; without the
             // nesting the ordering would look arbitrary to the user.
             $forJs = $field->getOptionsForJs();
 
             return count($forJs) === 1
                 && ($forJs[0]['label'] ?? null) === __('general.picker_recent')
-                && count($forJs[0]['choices'] ?? []) === RecentFirstOptions::RECENT_COUNT;
+                && count($forJs[0]['options'] ?? []) === RecentFirstOptions::RECENT_COUNT;
         });
 });

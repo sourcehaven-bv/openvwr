@@ -8,8 +8,8 @@ use App\Config\Feature;
 use App\Models\Contracts\Publishable;
 use App\Services\StaticWebsite\Publication\PublicationHistory;
 use App\Services\StaticWebsite\Publication\PublicationStatusResolver;
-use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Section;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 
 use function __;
 use function app;
@@ -26,7 +26,7 @@ class StaticWebsiteCheckSection extends Section
                 }
 
                 return [
-                    Placeholder::make('static_website_publication_status')
+                    TextEntry::make('static_website_publication_status')
                         ->hiddenLabel()
                         ->view('filament.components.publication-status', [
                             'status' => app(PublicationStatusResolver::class)->resolve($record),

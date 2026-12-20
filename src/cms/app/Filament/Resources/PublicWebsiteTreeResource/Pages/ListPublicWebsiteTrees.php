@@ -22,12 +22,10 @@ class ListPublicWebsiteTrees extends TreePage
     protected static string $resource = PublicWebsiteTreeResource::class;
     protected static ?string $breadcrumb = '';
 
-    protected function getActions(): array
+    protected function configureCreateAction(CreateAction $action): CreateAction
     {
-        return [
-            CreateAction::make()
-                ->label(__('public_website_tree.create')),
-        ];
+        return parent::configureCreateAction($action)
+            ->label(__('public_website_tree.create'));
     }
 
     /**
@@ -35,7 +33,9 @@ class ListPublicWebsiteTrees extends TreePage
      * has to be repeated here: without it the url stays reachable for a tenant
      * that does not publish, even though the menu entry is already hidden.
      */
-    public static function canAccess(): bool
+
+    /** @param array<string, mixed> $parameters */
+    public static function canAccess(array $parameters = []): bool
     {
         return Feature::publishingEnabled() && Gate::allows('update', PublicWebsiteTree::class);
     }

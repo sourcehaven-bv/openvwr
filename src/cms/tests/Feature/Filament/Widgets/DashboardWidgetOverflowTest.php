@@ -105,7 +105,7 @@ it('caps the breach list and links to the open breaches', function (): void {
 
     expect($widget->getRows())->toHaveCount(OpenDataBreachesWidget::LIMIT)
         ->and($widget->hasMore())->toBeTrue()
-        ->and($widget->getAllUrl())->toContain('tableFilters');
+        ->and($widget->getAllUrl())->toContain('filters');
 
     $this->createLivewireTestable(OpenDataBreachesWidget::class)
         ->assertSee(__('dashboard.show_all'));

@@ -19,17 +19,20 @@ use App\Filament\Resources\AlgorithmRecordResource\AlgorithmRecordResourceInfoli
 use App\Filament\Resources\AlgorithmRecordResource\AlgorithmRecordResourceTable;
 use App\Filament\Resources\AlgorithmRecordResource\Pages;
 use App\Models\Algorithm\AlgorithmRecord;
-use Filament\Forms\Form;
-use Filament\Infolists\Infolist;
+use BackedEnum;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 use function __;
 
+/**
+ * @extends Resource<AlgorithmRecord>
+ */
 class AlgorithmRecordResource extends Resource
 {
     protected static bool $hasNavigationBadge = true;
     protected static ?string $model = AlgorithmRecord::class;
-    protected static ?string $navigationIcon = 'heroicon-o-calculator';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calculator';
     protected static ?int $navigationSort = 4;
 
     public static function getNavigationGroup(): ?string
@@ -37,19 +40,19 @@ class AlgorithmRecordResource extends Resource
         return __(NavigationGroup::REGISTERS->value);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
         return match (Authentication::user()->register_layout) {
-            RegisterLayout::STEPS => AlgorithmRecordResourceForm::stepsForm($form),
-            RegisterLayout::ONE_PAGE => AlgorithmRecordResourceForm::onePageForm($form),
+            RegisterLayout::STEPS => AlgorithmRecordResourceForm::stepsForm($schema),
+            RegisterLayout::ONE_PAGE => AlgorithmRecordResourceForm::onePageForm($schema),
         };
     }
 
-    public static function infolist(Infolist $infolist): Infolist
+    public static function infolist(Schema $schema): Schema
     {
         return match (Authentication::user()->register_layout) {
-            RegisterLayout::STEPS => AlgorithmRecordResourceInfolist::stepsInfolist($infolist),
-            RegisterLayout::ONE_PAGE => AlgorithmRecordResourceInfolist::onePageInfolist($infolist),
+            RegisterLayout::STEPS => AlgorithmRecordResourceInfolist::stepsInfolist($schema),
+            RegisterLayout::ONE_PAGE => AlgorithmRecordResourceInfolist::onePageInfolist($schema),
         };
     }
 

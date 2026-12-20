@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Filament\Resources\AlgorithmRecordResource\AlgorithmRecordResourceInfolistSchemas;
 use Filament\Infolists\Components\TextEntry;
+use Tests\Helpers\FilamentTestHelper;
 use Tests\TestCase;
 
 uses(TestCase::class);
@@ -19,7 +20,7 @@ it('formats nullable impact boolean entries', function (?bool $state, ?string $e
 
     $expected = $expectedTranslationKey === null ? null : (string) __($expectedTranslationKey);
 
-    expect($impactEntry->formatState($state))
+    expect($impactEntry->container(FilamentTestHelper::createTestForm())->formatState($state))
         ->toBe($expected);
 })->with([
     'true' => [true, 'general.yes'],

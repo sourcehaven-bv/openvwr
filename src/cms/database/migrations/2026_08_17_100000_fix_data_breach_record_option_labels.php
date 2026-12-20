@@ -54,17 +54,11 @@ return new class extends Migration
             // stored as "financiële". Rows may also predate that or have been
             // written by hand, so replace both the escaped and the literal form.
             foreach ([JSON_THROW_ON_ERROR, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE] as $flags) {
-                DB::table('data_breach_records')
-                    ->whereNotNull('personal_data_categories')
-                    ->update([
-                        'personal_data_categories' => DB::raw(
-                            sprintf(
-                                'replace(personal_data_categories, %s, %s)',
-                                $this->quoteJsonString($from, $flags),
-                                $this->quoteJsonString($to, $flags),
-                            ),
-                        ),
-                    ]);
+                DB::update(
+                    'UPDATE data_breach_records SET personal_data_categories = replace(personal_data_categories, ?, ?) '
+                    . 'WHERE personal_data_categories IS NOT NULL',
+                    [$this->encodeJsonString($from, $flags), $this->encodeJsonString($to, $flags)],
+                );
             }
         }
     }
@@ -74,10 +68,10 @@ return new class extends Migration
      * form. json_encode wraps the result in quotes; those are stripped because the
      * replacement targets the value inside the document, not a whole document.
      */
-    private function quoteJsonString(string $value, int $flags): string
+    private function encodeJsonString(string $value, int $flags): string
     {
         $encoded = json_encode($value, $flags);
 
-        return DB::getPdo()->quote(trim((string) $encoded, '"'));
+        return trim((string) $encoded, '"');
     }
 };

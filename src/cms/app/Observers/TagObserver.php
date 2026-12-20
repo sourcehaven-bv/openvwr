@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
+use App\Facades\Authentication;
 use App\Models\Tag;
 use App\Support\LabelColorAssigner;
 
@@ -23,6 +24,9 @@ class TagObserver
      */
     public function creating(Tag $tag): void
     {
+        // Filament associates the tenant later in the creating event.
+        $tag->organisation_id ??= Authentication::organisation()->id;
+
         if ($tag->color !== null) {
             return;
         }

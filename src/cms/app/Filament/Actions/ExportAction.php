@@ -29,7 +29,7 @@ class ExportAction extends FilamentExportAction
             // wrote into the header. Resolved here because this closure still runs
             // in the request, where there is a tenant; the job has none.
             ->options(static fn (): array => [
-                'organisation_id' => Authentication::organisation()->getKey()->toString(),
+                'organisation_id' => Authentication::organisation()->id->toString(),
             ])
             ->fileName(static function (): string {
                 return sprintf(

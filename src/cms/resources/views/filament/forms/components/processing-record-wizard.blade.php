@@ -1,5 +1,5 @@
 @php
-    use Filament\Forms\Components\Wizard\Step;
+    use Filament\Schemas\Components\Wizard\Step;
     $isContained = $isContained();
     $statePath = $getStatePath();
 @endphp
@@ -9,6 +9,8 @@
     x-cloak
     x-data="{
         step: null,
+
+        baseDocumentTitle: document.title.replace(/\s+/g, ' ').trim(),
 
         nextStep: function () {
             let nextStepIndex = this.getStepIndex(this.step) + 1
@@ -56,6 +58,18 @@
             return JSON.parse(this.$refs.stepsData.value)
         },
 
+        getStepLabels: function () {
+            return JSON.parse(this.$refs.stepLabelsData.value)
+        },
+
+        updateDocumentTitle: function () {
+            const label = this.getStepLabels()[this.step]
+
+            document.title = label
+                ? `${label} - ${this.baseDocumentTitle}`
+                : this.baseDocumentTitle
+        },
+
         isFirstStep: function () {
             return this.getStepIndex(this.step) <= 0
         },
@@ -82,13 +96,18 @@
         },
     }"
     x-init="
-        $watch('step', () => updateQueryString())
+        $watch('step', () => {
+            updateQueryString()
+            updateDocumentTitle()
+        })
 
         step = getSteps().at({{ $getStartStep() - 1 }})
 
+        updateDocumentTitle()
+
         autofocusFields()
     "
-    x-on:next-wizard-step.window="if ($event.detail.statePath === '{{ $statePath }}') nextStep()"
+    x-on:next-wizard-step.window="if ($event.detail.key === @js($getKey())) nextStep()"
     {{
         $attributes
             ->merge([
@@ -97,7 +116,7 @@
             ->merge($getExtraAttributes(), escape: false)
             ->merge($getExtraAlpineAttributes(), escape: false)
             ->class([
-                'fi-fo-wizard',
+                'fi-sc-wizard',
             ])
     }}
 >
@@ -106,11 +125,22 @@
         value="{{
             collect($getChildComponentContainer()->getComponents())
                 ->filter(static fn (Step $step): bool => $step->isVisible())
-                ->map(static fn (Step $step) => $step->getId())
+                ->map(static fn (Step $step) => $step->getKey())
                 ->values()
                 ->toJson()
         }}"
         x-ref="stepsData"
+    />
+
+    <input
+        type="hidden"
+        value="{{
+            collect($getChildComponentContainer()->getComponents())
+                ->filter(static fn (Step $step): bool => $step->isVisible())
+                ->mapWithKeys(static fn (Step $step) => [$step->getKey() => $step->getLabel()])
+                ->toJson()
+        }}"
+        x-ref="stepLabelsData"
     />
 
     <style>
@@ -122,7 +152,12 @@
         }
 
         .wizzard-layout__content {
-            width: 100%;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .wizzard-layout__steps {
+            flex-shrink: 0;
         }
 
         .wizzard-layout__steps > ol {
@@ -133,6 +168,21 @@
 
         .wizzard-layout__steps .fi-fo-wizard-header-step-label {
             text-align: left;
+        }
+
+        .wizzard-layout__content .fi-sc-wizard-step.fi-active {
+            margin-top: 0;
+            padding: 1.5rem;
+        }
+        @media (max-width: 1024px) {
+            .wizzard-layout {
+                flex-direction: column;
+            }
+
+            .wizzard-layout__steps,
+            .wizzard-layout__steps > ol {
+                width: 100%;
+            }
         }
     </style>
 
@@ -162,10 +212,10 @@
                 <span
                     x-cloak
                     x-on:click="
-                $wire.dispatchFormEvent(
-                    'wizard::nextStep',
-                    '{{ $statePath }}',
-                    getStepIndex(step),
+                $wire.callSchemaComponentMethod(
+                    @js($getKey()),
+                    'nextStep',
+                    [getStepIndex(step)],
                 )
             "
                     x-show="! isLastStep()"
@@ -203,10 +253,9 @@
                         <button
                             type="button"
                             x-bind:aria-current="getStepIndex(step) === {{ $loop->index }} ? 'step' : null"
-                            x-on:click="step = @js($step->getId())"
-                            x-bind:disabled="! isStepAccessible(@js($step->getId()))"
+                            x-on:click="step = @js($step->getKey())"
+                            x-bind:disabled="! isStepAccessible(@js($step->getKey()))"
                             x-bind:class="{ 'bg-gray-300 dark:bg-gray-700': getStepIndex(step) === {{ $loop->index }} }"
-                            role="step"
                             class="fi-fo-wizard-header-step-button flex h-full w-full items-center gap-x-2 px-3 py-2 rounded-lg"
                         >
                             <div
@@ -214,7 +263,7 @@
                             >
                                 <x-filament::icon
                                     alias="forms::components.wizard.completed-step"
-                                    icon="heroicon-o-check"
+                                    :icon="$step->hasRequiredFieldsFilled() ? 'tabler-circle' : 'tabler-progress'"
                                     x-cloak="x-cloak"
                                     x-show="getStepIndex(step) > {{ $loop->index }}"
                                     class="fi-fo-wizard-header-step-icon h-6 w-6 dark:text-primary-600 text-gray-900"

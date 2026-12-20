@@ -18,16 +18,19 @@ use App\Filament\Resources\TagResource\TagResourceForm;
 use App\Filament\Resources\TagResource\TagResourceInfolist;
 use App\Filament\Resources\TagResource\TagResourceTable;
 use App\Models\Tag;
-use Filament\Forms\Form;
-use Filament\Infolists\Infolist;
+use BackedEnum;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 use function __;
 
+/**
+ * @extends Resource<Tag>
+ */
 class TagResource extends Resource
 {
     protected static ?string $model = Tag::class;
-    protected static ?string $navigationIcon = 'heroicon-o-tag';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-tag';
     protected static ?int $navigationSort = 12;
 
     public static function getNavigationGroup(): ?string
@@ -35,14 +38,14 @@ class TagResource extends Resource
         return __(NavigationGroup::MANAGEMENT->value);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return TagResourceForm::form($form);
+        return TagResourceForm::form($schema);
     }
 
-    public static function infolist(Infolist $infolist): Infolist
+    public static function infolist(Schema $schema): Schema
     {
-        return TagResourceInfolist::infolist($infolist);
+        return TagResourceInfolist::infolist($schema);
     }
 
     public static function table(Table $table): Table

@@ -115,6 +115,7 @@ return [
     'prohibited_unless' => 'Het ":Attribute" veld is niet toegestaan tenzij ":Other" voorkomt in :values.',
     'prohibits' => 'Het ":Attribute" veld staat niet toe dat ":Other" aanwezig is.',
     'regex' => 'Het ":Attribute" formaat is ongeldig.',
+    'required_choice' => 'Er is bij ":Attribute" geen keuze gemaakt.',
     'required' => 'Het ":Attribute" veld is verplicht.',
     'required_array_keys' => 'Het veld ":Attribute" moet vermeldingen bevatten voor: :values.',
     'required_if' => 'Het ":Attribute" veld is verplicht wanneer ":Other" is :value.',

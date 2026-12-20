@@ -68,7 +68,7 @@ class SelectSingleWithLookup extends Select
             ->createOptionUsing(static function (array $data) use ($relatedModel): string {
                 Assert::isMap($data);
 
-                $key = $relatedModel::create($data)->getKey();
+                $key = $relatedModel::create($data)->getAttribute('id');
                 Assert::isInstanceOf($key, UuidInterface::class);
 
                 return $key->toString();

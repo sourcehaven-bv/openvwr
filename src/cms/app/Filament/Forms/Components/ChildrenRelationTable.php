@@ -162,7 +162,7 @@ class ChildrenRelationTable extends RelationTable
 
     private static function keyString(Model $record): string
     {
-        $key = $record->getKey();
+        $key = $record->getAttribute('id');
         Assert::isInstanceOf($key, UuidInterface::class);
 
         return $key->toString();

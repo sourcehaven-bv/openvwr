@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace App\Documentation;
 
-use Filament\Forms\Components\Component;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\Placeholder;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Component;
 use ReflectionClass;
 use ReflectionMethod;
 use Throwable;
 
 use function __;
+use function array_filter;
 use function array_values;
 use function basename;
 use function class_basename;
@@ -108,7 +109,7 @@ class SectionNotes
                 continue;
             }
 
-            if ($component instanceof Hidden || $component instanceof Placeholder) {
+            if ($component instanceof Hidden || $component instanceof TextEntry) {
                 continue;
             }
 
@@ -137,7 +138,8 @@ class SectionNotes
     public function childrenOf(Component $component): array
     {
         try {
-            return array_values($component->getChildComponents());
+            $children = $component->getChildSchema()?->getComponents(withHidden: true) ?? [];
+            return array_values(array_filter($children, static fn ($item): bool => $item instanceof Component));
         } catch (Throwable) {
             return [];
         }

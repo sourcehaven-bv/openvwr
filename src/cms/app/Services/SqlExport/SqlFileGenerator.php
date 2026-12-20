@@ -43,7 +43,7 @@ class SqlFileGenerator
         $this->migrationAdminLogStart = CarbonImmutable::parse($migrationAdminLogStart);
 
         $allFiles = $this->sqlGenerationFilesystem->allFiles();
-        Assert::allString($allFiles);
+
         $this->existingSqlFiles = $allFiles;
     }
 

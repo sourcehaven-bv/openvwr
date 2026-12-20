@@ -42,14 +42,14 @@ use App\Models\Receiver;
 use App\Models\Responsible;
 use App\Models\System;
 use Filament\Forms\Components\Checkbox;
-use Filament\Forms\Components\Component;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Group;
-use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
 
 use function __;
 use function array_map;
@@ -416,9 +416,9 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                     static fn (string $field): Toggle => GebDpiaQuestionnaire::criterionToggle($field),
                     $criteria,
                 )),
-            Placeholder::make('geb_dpia_outcome')
+            TextEntry::make('geb_dpia_outcome')
                 ->label(__('avg_responsible_processing_record.geb_dpia_outcome_label'))
-                ->content(GebDpiaQuestionnaire::outcomeContent()),
+                ->state(GebDpiaQuestionnaire::outcomeContent()),
         ];
     }
 

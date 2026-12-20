@@ -1,9 +1,15 @@
-@import '/vendor/filament/filament/resources/css/theme.css';
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import './wcag.css';
+
+@source '../../../../app/Filament/**/*.php';
+@source '../../../../resources/lang/**/*.php';
+@source '../../../../resources/views/**/*.blade.php';
+@source '../../../../vendor/solution-forest/filament-tree/resources/**/*.blade.php';
+
 /* De handleiding wordt binnen het paneel getoond, dus haar stijlen moeten
    in het paneelthema meekomen. */
 @import '../../app.css';
 
-@config 'tailwind.config.js';
 
 .related-record {
     @apply rounded-md border border-primary-600 dark:border-primary-400 py-2 px-5 m-0 inline-block;

@@ -5,10 +5,8 @@ declare(strict_types=1);
 use App\Filament\Pages\DevLogin;
 use App\Models\Organisation;
 use App\Models\User;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
-
-use function Pest\Livewire\livewire;
+use Livewire\Livewire;
 
 /*
  * detectEnvironment() mutates the application for the rest of the process, so
@@ -26,7 +24,7 @@ it('logs in the selected user without any credential', function (): void {
 
     expect(Auth::check())->toBeFalse();
 
-    livewire(DevLogin::class)
+    Livewire::test(DevLogin::class)
         ->fillForm(['userId' => $user->id->toString()])
         ->call('authenticate')
         ->assertHasNoFormErrors();
@@ -52,15 +50,13 @@ it('only offers users that belong to an organisation', function (): void {
     // The option list is presentation only — Livewire takes the submitted value
     // from the client — so assert the server refuses an orgless user outright
     // rather than merely hiding them from the dropdown.
-    expect(static function () use ($withoutOrganisation): void {
-        livewire(DevLogin::class)
-            ->fillForm(['userId' => $withoutOrganisation->id->toString()])
-            ->call('authenticate');
-    })->toThrow(ModelNotFoundException::class);
+    Livewire::test(DevLogin::class)
+        ->fillForm(['userId' => $withoutOrganisation->id->toString()])
+        ->call('authenticate')->assertHasFormErrors(['userId']);
 
     expect(Auth::check())->toBeFalse();
 
-    livewire(DevLogin::class)
+    Livewire::test(DevLogin::class)
         ->fillForm(['userId' => $withOrganisation->id->toString()])
         ->call('authenticate')
         ->assertHasNoFormErrors();
@@ -69,7 +65,7 @@ it('only offers users that belong to an organisation', function (): void {
 });
 
 it('requires a user to be selected', function (): void {
-    livewire(DevLogin::class)
+    Livewire::test(DevLogin::class)
         ->call('authenticate')
         ->assertHasFormErrors(['userId' => 'required']);
 
@@ -96,7 +92,7 @@ it('refuses to render outside local and testing', function (): void {
     $thrown = null;
 
     try {
-        livewire(DevLogin::class);
+        Livewire::test(DevLogin::class);
     } catch (Throwable $exception) {
         $thrown = $exception;
     }
@@ -121,7 +117,7 @@ it('refuses to authenticate anyone outside local and testing', function (): void
     $user = User::factory()->create();
     $user->organisations()->attach($organisation);
 
-    $component = livewire(DevLogin::class)
+    $component = Livewire::test(DevLogin::class)
         ->fillForm(['userId' => $user->id->toString()]);
 
     app()->detectEnvironment(static fn (): string => 'production');

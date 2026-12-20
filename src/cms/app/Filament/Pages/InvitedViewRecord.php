@@ -12,7 +12,7 @@ abstract class InvitedViewRecord extends ViewRecord
 {
     public static function authorizeResourceAccess(): void
     {
-        // Filament 3 normally requires list access before checking the record.
+        // Filament normally requires list access before checking the record.
         // ViewRecord still enforces the record policy on mount and hydration.
         if (!Authorization::hasPermission(Permission::SNAPSHOT_APPROVAL_UPDATE_PERSONAL)) {
             parent::authorizeResourceAccess();

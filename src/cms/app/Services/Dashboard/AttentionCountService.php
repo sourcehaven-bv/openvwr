@@ -17,6 +17,7 @@ use App\Filament\Resources\Resource;
 use App\Filament\Resources\WpgProcessingRecordResource;
 use App\Models\Document;
 use App\Models\Organisation;
+use App\Models\Snapshot;
 use App\Models\SnapshotApproval;
 use App\Models\States\DataBreachRecord\Closed;
 use App\Models\States\DataBreachRecord\NoBreach;
@@ -124,17 +125,13 @@ readonly class AttentionCountService
      */
     public function openDataBreachRecords(Organisation $organisation, int $limit): DataBreachRecordCollection
     {
-        $dataBreachRecords = $organisation->dataBreachRecords()
+        return $organisation->dataBreachRecords()
             ->whereNull('completed_at')
             ->whereNotIn('state', [Closed::$name, NoBreach::$name])
             ->orderByRaw('discovered_at is null')
             ->orderBy('discovered_at')
             ->limit($limit)
             ->get();
-
-        Assert::isInstanceOf($dataBreachRecords, DataBreachRecordCollection::class);
-
-        return $dataBreachRecords;
     }
 
     /**
@@ -142,17 +139,13 @@ readonly class AttentionCountService
      */
     public function unsignedApprovalsFor(Organisation $organisation, User $user, int $limit): SnapshotApprovalCollection
     {
-        $snapshotApprovals = SnapshotApproval::unsigned()
+        return SnapshotApproval::unsigned()
             ->assignedTo($user)
             ->whereSnapshotOrganisation($organisation)
             ->with('snapshot')
             ->orderBy('created_at')
             ->limit($limit)
             ->get();
-
-        Assert::isInstanceOf($snapshotApprovals, SnapshotApprovalCollection::class);
-
-        return $snapshotApprovals;
     }
 
     /**
@@ -177,19 +170,14 @@ readonly class AttentionCountService
      */
     public function snapshotsAwaitingEstablishment(Organisation $organisation, int $limit): SnapshotCollection
     {
-        $snapshots = $organisation->snapshots()
-            ->getQuery()
-            ->whereState('state', Approved::class)
+        $query = Snapshot::query()
+            ->whereOrganisation($organisation)
+            ->where('state', Approved::$name)
             ->whereHas('snapshotApprovals')
-            ->whereDoesntHave('snapshotApprovals', $this->unsignedApproval(...))
-            ->reorder()
-            ->orderBy('updated_at')
-            ->limit($limit)
-            ->get();
+            ->whereDoesntHave('snapshotApprovals', $this->unsignedApproval(...));
+        $query->getQuery()->reorder()->orderBy('updated_at')->limit($limit);
 
-        Assert::isInstanceOf($snapshots, SnapshotCollection::class);
-
-        return $snapshots;
+        return $query->get();
     }
 
     /**

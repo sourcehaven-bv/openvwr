@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Filament\Forms\Components;
 
-use Filament\Forms\Components\Actions\Action;
+use Filament\Actions\Action;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Get;
-use Filament\Forms\Set;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Livewire\Component;
 
 use function __;
 use function filled;
 use function is_array;
-use function method_exists;
 use function sprintf;
 
 /**
@@ -60,7 +60,7 @@ class DataLossToggle extends Toggle
 
                     self::mountConfirmation(
                         $livewire,
-                        $component->getStatePath(),
+                        $component->getKey() ?? $component->getName(),
                         self::confirmActionName($name),
                     );
                 },
@@ -84,24 +84,11 @@ class DataLossToggle extends Toggle
         return sprintf('confirm_%s_data_loss', $name);
     }
 
-    /**
-     * Opens the confirmation modal.
-     *
-     * Filament mounts form component actions through HasFormComponentActions, a trait
-     * on the Livewire page component rather than an interface, so there is no type to
-     * hint against here.
-     */
-    private static function mountConfirmation(Component $livewire, string $statePath, string $actionName): void
+    private static function mountConfirmation(Component $livewire, string $key, string $actionName): void
     {
-        // Every Filament page that renders a form has this trait, so this guard is
-        // unreachable in practice; it only keeps the call type-safe.
-        // @codeCoverageIgnoreStart
-        if (!method_exists($livewire, 'mountFormComponentAction')) {
-            return;
+        if ($livewire instanceof HasActions) {
+            $livewire->mountAction($actionName, context: ['schemaComponent' => $key]);
         }
-        // @codeCoverageIgnoreEnd
-
-        $livewire->mountFormComponentAction($statePath, $actionName);
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Transfer\Export\BundleBuilder;
 use App\Transfer\Import\BundleImporter;
 use App\Transfer\Import\LibraryMediaResolver;
 use App\Transfer\Import\TransferImportResult;
+use Filament\Facades\Filament;
 use Throwable;
 
 /**
@@ -61,7 +62,14 @@ readonly class CrossOrgCopier
 
         try {
             $bundle = $this->bundleBuilder->build($recordType, $recordIds, $selectedRelated, $source);
-            $result = $this->bundleImporter->import($bundle, new LibraryMediaResolver(), $plan, $destination, $user);
+            $previousTenant = Filament::getTenant();
+
+            try {
+                Filament::setTenant($destination, isQuiet: true);
+                $result = $this->bundleImporter->import($bundle, new LibraryMediaResolver(), $plan, $destination, $user);
+            } finally {
+                Filament::setTenant($previousTenant, isQuiet: true);
+            }
         } catch (Throwable $exception) {
             $this->audit($user, $source, $destination, null, TransferFailureReason::from($exception));
 

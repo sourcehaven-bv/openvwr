@@ -38,7 +38,7 @@ trait DetachesSharedRecords
         $relation->detach($relatedIds);
 
         $user = Auth::user();
-        $recordId = $record->getKey();
+        $recordId = $record->getAttribute('id');
         Assert::isInstanceOf($recordId, UuidInterface::class);
 
         AuditLog::register(new LinksDetachedEvent(

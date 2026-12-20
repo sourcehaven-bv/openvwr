@@ -16,16 +16,20 @@ use App\Filament\Resources\DataBreachRecord\DataBreachRecordResourceForm;
 use App\Filament\Resources\DataBreachRecord\DataBreachRecordResourceTable;
 use App\Filament\Resources\DataBreachRecord\Pages;
 use App\Models\DataBreachRecord;
-use Filament\Forms\Form;
+use BackedEnum;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 use function __;
 
+/**
+ * @extends Resource<DataBreachRecord>
+ */
 class DataBreachRecordResource extends Resource
 {
     protected static bool $hasNavigationBadge = true;
     protected static ?string $model = DataBreachRecord::class;
-    protected static ?string $navigationIcon = 'heroicon-o-megaphone';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-megaphone';
     protected static ?int $navigationSort = 5;
 
     public static function getNavigationGroup(): ?string
@@ -33,11 +37,11 @@ class DataBreachRecordResource extends Resource
         return __(NavigationGroup::REGISTERS->value);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
         return match (Authentication::user()->register_layout) {
-            RegisterLayout::STEPS => DataBreachRecordResourceForm::stepsForm($form),
-            RegisterLayout::ONE_PAGE => DataBreachRecordResourceForm::onePageForm($form),
+            RegisterLayout::STEPS => DataBreachRecordResourceForm::stepsForm($schema),
+            RegisterLayout::ONE_PAGE => DataBreachRecordResourceForm::onePageForm($schema),
         };
     }
 

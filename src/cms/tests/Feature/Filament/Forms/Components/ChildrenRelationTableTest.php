@@ -144,7 +144,7 @@ it('offers only linkable verwerkingen in the picker', function (): void {
         ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
             'record' => $record->getRouteKey(),
         ])
-        ->call('getFormSelectSearchResults', 'data.children', 'zoekterm')
+        ->call('callSchemaComponentMethod', 'form.children', 'getSearchResultsForJs', ['zoekterm'])
         ->assertReturned(function (array $results) use ($standalone, $ownChild): bool {
             $values = array_column($results, 'value');
             sort($values);
@@ -175,7 +175,7 @@ it('offers only standalone verwerkingen in the picker for a new record', functio
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(CreateAvgResponsibleProcessingRecord::class)
-        ->call('getFormSelectSearchResults', 'data.children', 'zoekterm')
+        ->call('callSchemaComponentMethod', 'form.children', 'getSearchResultsForJs', ['zoekterm'])
         ->assertReturned(function (array $results) use ($standalone): bool {
             return array_column($results, 'value') === [$standalone->id->toString()];
         });
@@ -198,7 +198,7 @@ it('does not steal a subverwerking that belongs to another hoofdverwerking', fun
             'children' => [$otherChild->id->toString()],
         ])
         ->call('save')
-        ->assertHasNoFormErrors();
+        ->assertHasFormErrors(['children.0']);
 
     expect($otherChild->refresh()->parent_id?->toString())
         ->toBe($otherParent->id->toString());
@@ -226,7 +226,7 @@ it('does not link its own hoofdverwerking as subverwerking', function (): void {
             'children' => [$parent->id->toString()],
         ])
         ->call('save')
-        ->assertHasNoFormErrors();
+        ->assertHasFormErrors(['children.0']);
 
     expect($parent->refresh()->parent_id)
         ->toBeNull();

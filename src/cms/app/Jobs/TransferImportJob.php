@@ -52,8 +52,8 @@ class TransferImportJob implements ShouldQueue
         BuildContextService $buildContextService,
         TransferBundleStorage $bundleStorage,
     ): void {
-        $organisation = Organisation::query()->findOrFail($this->organisationId);
-        $user = User::query()->findOrFail($this->userId);
+        $organisation = Organisation::query()->whereKey($this->organisationId)->firstOrFail();
+        $user = User::query()->whereKey($this->userId)->firstOrFail();
 
         $buildContextService->disableBuild();
 

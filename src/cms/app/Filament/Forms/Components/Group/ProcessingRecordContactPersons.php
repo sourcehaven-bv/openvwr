@@ -12,7 +12,7 @@ use App\Models\ContactPerson;
 use App\Models\OrganisationUser;
 use App\Models\User;
 use App\Rules\CurrentOrganisation;
-use Filament\Forms\Components\Group;
+use Filament\Schemas\Components\Group;
 use Illuminate\Database\Eloquent\Builder;
 
 use function __;

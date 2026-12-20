@@ -14,9 +14,9 @@ use App\Filament\Resources\PublicWebsiteTreeResource\Pages\ListPublicWebsiteTree
 use App\Models\Organisation;
 use App\Models\PublicWebsiteTree;
 use Filament\Facades\Filament;
-use Filament\Forms\Form;
-use Filament\Infolists\Components\Section;
-use Filament\Infolists\Infolist;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Tests\Helpers\FilamentTestHelper;
 use Tests\Helpers\LivewireTestHelper;
 use Tests\TestCase;
 use Throwable;
@@ -41,14 +41,14 @@ beforeEach(function (): void {
  */
 function snapshotSectionHeadings(): array
 {
-    $infolist = Infolist::make(LivewireTestHelper::createTestFormComponent())
-        ->schema([ViewInfoTab::make('info')]);
+    $infolist = Schema::make(LivewireTestHelper::createTestFormComponent())
+        ->components([ViewInfoTab::make('info')]);
 
     $tab = $infolist->getComponents()[0];
 
     $headings = [];
 
-    foreach ($tab->getChildComponents() as $component) {
+    foreach ($tab->getDefaultChildComponents() as $component) {
         if (!$component instanceof Section) {
             continue;
         }
@@ -84,7 +84,7 @@ function organisationFormHeadings(): array
     Filament::setTenant($organisation, isQuiet: true);
 
     $form = OrganisationResourceForm::form(
-        Form::make(LivewireTestHelper::createTestFormComponent()),
+        Schema::make(LivewireTestHelper::createTestFormComponent()),
     );
 
     $headings = [];
@@ -169,7 +169,7 @@ it('shows no public from entry on the organisation infolist when publishing is e
     expect($section)->not->toBeNull();
 
     $labels = [];
-    foreach ($section->getChildComponents() as $entry) {
+    foreach ($section->container(FilamentTestHelper::createTestForm())->getChildComponents() as $entry) {
         if ($entry->isHidden()) {
             continue;
         }
@@ -190,7 +190,7 @@ it('hides the public from entry on the organisation infolist when publishing is 
     expect($section)->not->toBeNull();
 
     $labels = [];
-    foreach ($section->getChildComponents() as $entry) {
+    foreach ($section->container(FilamentTestHelper::createTestForm())->getChildComponents() as $entry) {
         if ($entry->isHidden()) {
             continue;
         }
