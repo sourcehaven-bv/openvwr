@@ -73,7 +73,11 @@ class SnapshotsRelationManager extends RelationManager
                 Action::make('compare')
                     ->label(__('snapshot.compare'))
                     ->icon('heroicon-o-arrows-right-left')
-                    ->visible(fn (): bool => $this->getSnapshotSource()->hasComparableSnapshots())
+                    ->visible(
+                        fn (): bool => Authorization::hasPermission(
+                            Permission::SNAPSHOT_VIEW,
+                        ) && $this->getSnapshotSource()->hasComparableSnapshots(),
+                    )
                     ->url(function (): string {
                         $latest = $this->getSnapshotSource()->getLatestSnapshot();
                         Assert::notNull($latest);

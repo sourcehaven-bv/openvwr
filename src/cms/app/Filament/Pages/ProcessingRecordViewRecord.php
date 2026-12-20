@@ -9,12 +9,11 @@ use App\Filament\Widgets\FgRemarksWidget;
 use App\Models\Contracts\EntityNumerable;
 use App\Models\Contracts\SnapshotSource;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\ViewRecord;
 use Webmozart\Assert\Assert;
 
 use function sprintf;
 
-class ProcessingRecordViewRecord extends ViewRecord
+class ProcessingRecordViewRecord extends InvitedViewRecord
 {
     protected function getHeaderActions(): array
     {

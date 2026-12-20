@@ -15,7 +15,6 @@ use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Dpia\DpiaPrescanRecord;
 use App\Models\Organisation;
 use App\Models\OrganisationUser;
-use App\Models\OrganisationUserRole;
 use App\Models\PublicWebsite;
 use App\Models\PublicWebsiteTree;
 use App\Models\Snapshot;
@@ -30,7 +29,6 @@ use App\Observers\DpiaPrescanRecordObserver;
 use App\Observers\MediaObserver;
 use App\Observers\OrganisationObserver;
 use App\Observers\OrganisationUserObserver;
-use App\Observers\OrganisationUserRoleObserver;
 use App\Observers\PublicWebsiteObserver;
 use App\Observers\PublicWebsiteTreeObserver;
 use App\Observers\SnapshotApprovalObserver;
@@ -79,7 +77,6 @@ class EventServiceProvider extends ServiceProvider
             UserAuditLogs::class,
             UserObserver::class,
         ]);
-        OrganisationUserRole::observe(OrganisationUserRoleObserver::class);
         WpgProcessingRecord::observe(WpgProcessingRecordObserver::class);
     }
 }

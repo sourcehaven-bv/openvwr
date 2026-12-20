@@ -93,11 +93,6 @@ return [
             Permission::RESPONSIBLE_VIEW->value,
         ],
         Role::MANDATE_HOLDER->value => [
-            Permission::CORE_ENTITY_VIEW->value,
-            Permission::DOCUMENT_VIEW->value,
-            Permission::MANAGEMENT_VIEW->value,
-            Permission::RESPONSIBLE_VIEW->value,
-            Permission::SNAPSHOT_VIEW->value,
             Permission::SNAPSHOT_APPROVAL_VIEW->value,
             Permission::SNAPSHOT_APPROVAL_UPDATE_PERSONAL->value,
             Permission::USER_PROFILE_SETTINGS_MANDATEHOLDER->value,

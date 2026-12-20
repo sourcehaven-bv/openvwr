@@ -9,6 +9,7 @@ use App\Models\Organisation;
 use App\Models\SnapshotApproval;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * @extends Builder<SnapshotApproval>
@@ -23,6 +24,18 @@ class SnapshotApprovalBuilder extends Builder
     public function assignedTo(User $user): self
     {
         return $this->where('assigned_to', $user->id);
+    }
+
+    public function whereSnapshotInvolves(Model $snapshotSource): self
+    {
+        return $this->whereHas('snapshot', static function (SnapshotBuilder $query) use ($snapshotSource): void {
+            $query->where(static function (SnapshotBuilder $query) use ($snapshotSource): void {
+                $query->whereMorphedTo('snapshotSource', $snapshotSource)
+                    ->orWhereHas('relatedSnapshotSources', static function (Builder $query) use ($snapshotSource): void {
+                        $query->whereMorphedTo('snapshotSource', $snapshotSource);
+                    });
+            });
+        });
     }
 
     public function notified(): self

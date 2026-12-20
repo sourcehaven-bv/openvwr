@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\ProcessorResource\Pages;
 
+use App\Filament\Pages\InvitedViewRecord;
 use App\Filament\Resources\ProcessorResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Resources\Pages\ViewRecord;
 
-class ViewProcessor extends ViewRecord
+class ViewProcessor extends InvitedViewRecord
 {
     protected static string $resource = ProcessorResource::class;
 

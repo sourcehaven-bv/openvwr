@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Pratique\Webhooks;
 
+use App\Enums\Authorization\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -100,7 +101,9 @@ class PratiqueWebhookHandler
             $query->where('organisation_id', $organisation->id);
         }
 
-        $query->delete();
+        foreach ($query->with('organisation')->get()->unique('organisation_id') as $assignment) {
+            $user->syncOrganisationRoles($assignment->organisation, Role::cases(), []);
+        }
     }
 
     /**
