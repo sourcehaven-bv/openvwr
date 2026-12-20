@@ -11,7 +11,6 @@ use App\Facades\Authorization;
 use App\Filament\Forms\Components\RoleToggle;
 use App\Filament\Pages\CreateRecord;
 use App\Filament\Resources\OrganisationUserResource;
-use App\Models\OrganisationUserRole;
 use App\Models\User;
 use Closure;
 use Filament\Forms\Components\Section;
@@ -127,10 +126,7 @@ class CreateOrganisationUser extends CreateRecord
                 continue;
             }
 
-            $organisationUserRole = new OrganisationUserRole();
-            $organisationUserRole->role = $organisationRole;
-            $organisationUserRole->organisation_id = $organisation->id;
-            $user->organisationRoles()->save($organisationUserRole);
+            $user->assignOrganisationRole($organisationRole, $organisation);
         }
 
         return $user;

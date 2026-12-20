@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
+use App\Enums\Authorization\Role;
 use App\Models\OrganisationUser;
-use App\Models\OrganisationUserRole;
 
 class OrganisationUserObserver
 {
     public function deleted(OrganisationUser $organisationUser): void
     {
-        OrganisationUserRole::query()
-            ->where('organisation_id', $organisationUser->organisation->id)
-            ->where('user_id', $organisationUser->user->id)
-            ->delete();
+        $organisationUser->user->syncOrganisationRoles($organisationUser->organisation, Role::organisationRoles(), []);
     }
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\ReceiverResource\Pages;
 
+use App\Filament\Pages\InvitedViewRecord;
 use App\Filament\Resources\ReceiverResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Resources\Pages\ViewRecord;
 
-class ViewReceiver extends ViewRecord
+class ViewReceiver extends InvitedViewRecord
 {
     protected static string $resource = ReceiverResource::class;
 

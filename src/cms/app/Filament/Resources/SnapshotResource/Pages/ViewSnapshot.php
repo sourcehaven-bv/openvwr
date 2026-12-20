@@ -12,13 +12,13 @@ use App\Filament\Actions\ExportToPdfAction;
 use App\Filament\Infolists\Tabs\Snapshot\ViewApprovalTab;
 use App\Filament\Infolists\Tabs\Snapshot\ViewHistoryTab;
 use App\Filament\Infolists\Tabs\Snapshot\ViewInfoTab;
+use App\Filament\Pages\InvitedViewRecord;
 use App\Filament\Resources\SnapshotResource;
 use App\Models\Snapshot;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Infolists\Components\Tabs;
 use Filament\Infolists\Infolist;
-use Filament\Resources\Pages\ViewRecord;
 use Filament\Resources\Resource;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +27,7 @@ use Webmozart\Assert\Assert;
 
 use function __;
 
-class ViewSnapshot extends ViewRecord
+class ViewSnapshot extends InvitedViewRecord
 {
     public const string TAB_ID_APPROVAL = 'approval';
     public const string TAB_ID_HISTORY = 'history';
@@ -90,7 +90,9 @@ class ViewSnapshot extends ViewRecord
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('gray')
                 ->visible(static function (Snapshot $record): bool {
-                    return $record->snapshotSource?->hasComparableSnapshots() === true;
+                    return Authorization::hasPermission(
+                        Permission::SNAPSHOT_VIEW,
+                    ) && $record->snapshotSource?->hasComparableSnapshots() === true;
                 })
                 ->url(static function (Snapshot $record): string {
                     return SnapshotResource::getUrl('compare', ['record' => $record]);

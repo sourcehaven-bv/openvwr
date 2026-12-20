@@ -9,9 +9,6 @@ use App\Models\Organisation;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-use function array_map;
-use function in_array;
-
 /**
  * Turns a verified assertion into the local rows the application works with.
  *
@@ -146,26 +143,7 @@ class PratiqueIdentityResolver
     {
         $asserted = $this->assertedRoles($assertion);
 
-        $existing = $user->organisationRoles()
-            ->where('organisation_id', $organisation->id)
-            ->get();
-
-        foreach ($existing as $organisationUserRole) {
-            if (!in_array($organisationUserRole->role, $asserted, true)) {
-                $organisationUserRole->delete();
-            }
-        }
-
-        $held = array_map(
-            static fn ($organisationUserRole): Role => $organisationUserRole->role,
-            $existing->all(),
-        );
-
-        foreach ($asserted as $role) {
-            if (!in_array($role, $held, true)) {
-                $user->assignOrganisationRole($role, $organisation);
-            }
-        }
+        $user->syncOrganisationRoles($organisation, Role::cases(), $asserted);
     }
 
     /**

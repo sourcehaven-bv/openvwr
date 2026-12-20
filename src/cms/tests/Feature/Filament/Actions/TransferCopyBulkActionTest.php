@@ -23,7 +23,7 @@ it('is hidden without the transfer export permission', function (): void {
     $destination = Organisation::factory()->create();
     // A role that grants neither export nor import.
     $user = User::factory()->hasAttached(collect([$source, $destination]))->create();
-    $user->organisationRoles()->create(['organisation_id' => $source->id, 'role' => Role::MANDATE_HOLDER]);
+    $user->organisationRoles()->create(['organisation_id' => $source->id, 'role' => Role::COUNSELOR]);
     $record = AvgResponsibleProcessingRecord::factory()->for($source)->create();
 
     $this->withFilamentSession($user, $source)

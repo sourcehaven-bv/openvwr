@@ -8,7 +8,6 @@ use App\Facades\Authentication;
 use App\Filament\Actions\User\OtpDisableAction;
 use App\Filament\Resources\OrganisationUserResource;
 use App\Models\OrganisationUser;
-use App\Models\OrganisationUserRole;
 use App\Models\User;
 use App\Models\UserRelatable;
 use App\Rules\CurrentOrganisation;
@@ -69,11 +68,6 @@ class EditOrganisationUser extends EditRecord
         $organisationRoles = OrganisationUserResource::getOrganisationUserRoleOptions();
 
         DB::transaction(function () use ($user, $organisation, $organisationRoles): void {
-            $user->organisationRoles()
-                ->where('organisation_id', $organisation->id)
-                ->whereIn('role', $organisationRoles)
-                ->delete();
-
             $organisationUserRoles = [];
 
             foreach ($organisationRoles as $organisationRole) {
@@ -87,13 +81,10 @@ class EditOrganisationUser extends EditRecord
                     continue;
                 }
 
-                $organisationUserRoles[] = new OrganisationUserRole([
-                    'user_id' => $user->id,
-                    'organisation_id' => $organisation->id,
-                    'role' => $organisationRole,
-                ]);
+                $organisationUserRoles[] = $organisationRole;
             }
-            $user->organisationRoles()->saveMany($organisationUserRoles);
+
+            $user->syncOrganisationRoles($organisation, $organisationRoles->all(), $organisationUserRoles);
         });
 
         $this->redirect(OrganisationUserResource::getUrl('edit', ['record' => $this->getRecord()]));
