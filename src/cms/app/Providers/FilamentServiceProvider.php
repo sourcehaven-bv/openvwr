@@ -11,6 +11,16 @@ use App\Filament\NavigationGroups\NavigationGroup;
 use App\Filament\OnePageLayoutRenderHooks;
 use App\Filament\Pages\Manual\Handleiding;
 use App\Filament\Pages\Profile;
+use App\Filament\Resources\AlgorithmRecordResource\Pages\CreateAlgorithmRecord;
+use App\Filament\Resources\AlgorithmRecordResource\Pages\EditAlgorithmRecord;
+use App\Filament\Resources\AvgProcessorProcessingRecordResource\Pages\CreateAvgProcessorProcessingRecord;
+use App\Filament\Resources\AvgProcessorProcessingRecordResource\Pages\EditAvgProcessorProcessingRecord;
+use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\CreateAvgResponsibleProcessingRecord;
+use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgResponsibleProcessingRecord;
+use App\Filament\Resources\DataBreachRecord\Pages\CreateDataBreachRecord;
+use App\Filament\Resources\DataBreachRecord\Pages\EditDataBreachRecord;
+use App\Filament\Resources\WpgProcessingRecordResource\Pages\CreateWpgProcessingRecord;
+use App\Filament\Resources\WpgProcessingRecordResource\Pages\EditWpgProcessingRecord;
 use App\Filament\SimpleAvatarProvider;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\IPAllowFilter;
@@ -103,6 +113,23 @@ class FilamentServiceProvider extends PanelProvider
             },
         );
 
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_START,
+            static fn (): View => view('filament.skip_link'),
+        );
+        foreach ([PanelsRenderHook::CONTENT_START, PanelsRenderHook::SIMPLE_PAGE_START] as $hook) {
+            FilamentView::registerRenderHook($hook, static fn (): View => view('filament.main_content_anchor'));
+        }
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::SIDEBAR_NAV_START,
+            static fn (): View => view('filament.sidebar.close_on_escape'),
+        );
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            static fn (): ?View => Filament::auth()->guest() ? null : view('filament.session.expiry_warning'),
+        );
+
+        $this->registerAutosaveRenderHooks();
         OnePageLayoutRenderHooks::register();
     }
 
@@ -280,5 +307,45 @@ class FilamentServiceProvider extends PanelProvider
             ->maxContentWidth('screen-2xl')
             ->sidebarWidth('25rem')
             ->favicon(asset('favicon.ico'));
+    }
+
+    private function registerAutosaveRenderHooks(): void
+    {
+        $autosavePages = [
+            CreateAvgResponsibleProcessingRecord::class,
+            EditAvgResponsibleProcessingRecord::class,
+            CreateAvgProcessorProcessingRecord::class,
+            EditAvgProcessorProcessingRecord::class,
+            CreateWpgProcessingRecord::class,
+            EditWpgProcessingRecord::class,
+            CreateAlgorithmRecord::class,
+            EditAlgorithmRecord::class,
+            CreateDataBreachRecord::class,
+            EditDataBreachRecord::class,
+        ];
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::PAGE_START,
+            static function (): ?View {
+                if (!Config::boolean('autosave.enabled')) {
+                    return null;
+                }
+
+                return view('filament.autosave.banner');
+            },
+            scopes: $autosavePages,
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::PAGE_HEADER_ACTIONS_BEFORE,
+            static function (): ?View {
+                if (!Config::boolean('autosave.enabled')) {
+                    return null;
+                }
+
+                return view('filament.autosave.status');
+            },
+            scopes: $autosavePages,
+        );
     }
 }
