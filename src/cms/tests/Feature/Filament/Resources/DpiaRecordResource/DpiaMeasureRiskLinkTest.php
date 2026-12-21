@@ -8,6 +8,7 @@ use App\Models\Dpia\DpiaMeasure;
 use App\Models\Dpia\DpiaRecord;
 use App\Models\Dpia\DpiaRisk;
 use App\Services\Dpia\DpiaMeasureRiskLinker;
+use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
 
 it('links a measure to the risk it addresses when saving', function (): void {
@@ -356,7 +357,7 @@ it('leaves the checkboxes empty for a maatregel that is not saved yet', function
 
     $page = $this->createLivewireTestable(EditDpiaRecord::class, ['record' => $dpiaRecord->id->toString()]);
 
-    $page->call('mountFormComponentAction', 'data.measures', 'add')
+    $page->mountAction(TestAction::make('add')->schemaComponent('measures'))
         ->assertHasNoFormErrors();
 
     $measures = $page->get('data.measures');

@@ -9,6 +9,7 @@ use App\Models\States\Snapshot\Approved;
 use App\Models\States\Snapshot\Established;
 use App\Models\States\Snapshot\InReview;
 use App\Models\States\Snapshot\Obsolete;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Tests\Helpers\Model\OrganisationTestHelper;
 
@@ -30,6 +31,11 @@ it('loads the list page', function (): void {
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ListOrganisationSnapshotApprovalItems::class)
+        ->assertTableFilterExists('state', static fn (SelectFilter $filter): bool => $filter->getOptions() !== [])
+        ->assertTableFilterExists(
+            'snapshot_source_type',
+            static fn (SelectFilter $filter): bool => $filter->getOptions() !== [],
+        )
         ->assertCanSeeTableRecords($snapshots);
 });
 

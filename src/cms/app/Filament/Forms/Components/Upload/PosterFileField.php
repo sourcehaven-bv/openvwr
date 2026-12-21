@@ -11,16 +11,17 @@ use Symfony\Component\Mime\MimeTypesInterface;
 
 class PosterFileField extends SpatieMediaLibraryFileUpload
 {
-    public static function make(string $name): static
+    public static function make(?string $name = null): static
     {
         return parent::make($name)
             ->imageEditor()
             ->imagePreviewHeight('295')
-            ->imageResizeMode('cover')
-            ->imageCropAspectRatio('33:8')
-            ->imageResizeTargetWidth('1920')
-            ->imageResizeTargetHeight('480')
-            ->panelAspectRatio('33:8')
+            ->automaticallyResizeImagesMode('cover')
+            ->imageAspectRatio('4:1')
+            ->automaticallyCropImagesToAspectRatio()
+            ->automaticallyResizeImagesToWidth('1920')
+            ->automaticallyResizeImagesToHeight('480')
+            ->panelAspectRatio('4:1')
             ->panelLayout('integrated')
             ->columnSpanFull()
             ->image()

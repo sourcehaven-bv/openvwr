@@ -8,16 +8,16 @@ use App\Enums\Dpia\PersonalDataType;
 use App\Facades\Authentication;
 use App\Filament\Forms\Components\RetentionPeriodInput;
 use App\Filament\TenantScoped;
-use Filament\Forms\Components\Actions\Action;
-use Filament\Forms\Components\Component;
-use Filament\Forms\Components\Grid;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Get;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\HtmlString;
 
 use function __;
@@ -36,7 +36,7 @@ use function is_string;
  */
 class DpiaPersonalDataRepeater extends Repeater
 {
-    public static function make(string $name = 'personalData'): static
+    public static function make(?string $name = 'personalData'): static
     {
         return parent::make($name)
             ->label(__('dpia_record.personal_data'))
@@ -91,9 +91,9 @@ class DpiaPersonalDataRepeater extends Repeater
                 __('dpia_record.help_personal_data_retention_period'),
             ),
             // The paragraaf 12 question, asked only where it applies.
-            Placeholder::make('exception_notice')
+            TextEntry::make('exception_notice')
                 ->hiddenLabel()
-                ->content(static fn (Get $get): ?HtmlString => self::exceptionNotice($get))
+                ->state(static fn (Get $get): ?HtmlString => self::exceptionNotice($get))
                 ->visible(static fn (Get $get): bool => self::requiresExceptionGround($get))
                 ->columnSpanFull(),
             Textarea::make('exception_ground')

@@ -1,6 +1,6 @@
 <x-grid-section md=2 :title="__('user.profile.settings.heading')" :description="__('user.profile.settings.subheading')">
     <x-filament::card>
-        <form wire:submit.prevent="submit" class="space-y-6">
+        <form novalidate wire:submit.prevent="submit" class="space-y-6">
 
             {{ $this->form }}
 

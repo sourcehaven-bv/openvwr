@@ -1,0 +1,139 @@
+/*
+ * Corrections to Filament's own styling that are needed to meet WCAG 2.2 level AA.
+ */
+
+/*
+ * Placeholder text is text, so it needs 4.5:1 (WCAG 1.4.3)
+ */
+.fi-body ::placeholder {
+    color: var(--color-gray-500);
+}
+
+.dark .fi-body ::placeholder {
+    color: var(--color-gray-400);
+}
+
+/*
+ * The outline of inputs, radio buttons and checkboxes identifies them as a component, so it needs 3:1
+ * against its surroundings (WCAG 1.4.11)
+ */
+.fi-body .fi-input-wrp:not(:focus-within),
+.fi-body input[type='checkbox'].fi-checkbox-input:not(:checked):not(:focus),
+.fi-body input[type='radio'].fi-radio-input:not(:checked):not(:focus) {
+    --tw-ring-color: color-mix(in oklab, var(--color-gray-950) 50%, transparent);
+}
+
+.dark .fi-body .fi-input-wrp:not(:focus-within),
+.dark .fi-body input[type='checkbox'].fi-checkbox-input:not(:checked):not(:focus),
+.dark .fi-body input[type='radio'].fi-radio-input:not(:checked):not(:focus) {
+    --tw-ring-color: rgb(255 255 255 / 0.4);
+}
+
+/*
+ * Grey icons (notifications, filters, column toggle, search, navigation)
+ */
+html:not(.dark) .fi-body {
+    --gray-400: var(--gray-500);
+    --color-gray-400: var(--color-gray-500);
+}
+
+/*
+ * Navigation labels are truncated to one line, wrapping keeps them complete (WCAG 1.4.12).
+ */
+.fi-body .fi-sidebar-item-label {
+    white-space: normal;
+}
+
+/*
+ * Below the desktop breakpoint the navigation panel covers the page,
+ * show close button to allow users to dismiss it
+ */
+@media (max-width: 1023px) {
+    .fi-sidebar {
+        max-width: 100vw;
+    }
+
+    .fi-sidebar-header .fi-icon-btn {
+        display: flex;
+    }
+}
+
+/*
+ * Upload result bars (FilePond) color updates
+ */
+[data-filepond-item-state='processing-complete'] .filepond--item-panel {
+    background-color: #15803d;
+}
+
+[data-filepond-item-state*='error'] .filepond--item-panel,
+[data-filepond-item-state*='invalid'] .filepond--item-panel {
+    background-color: #b91c1c;
+}
+
+[data-filepond-item-state='processing-complete'] .filepond--file-status-sub,
+[data-filepond-item-state='processing-complete']
+    .filepond--action-revert-item-processing
+    ~ .filepond--file-info
+    .filepond--file-info-sub,
+[data-filepond-item-state='processing-error']
+    .filepond--action-retry-item-processing
+    ~ .filepond--file-status
+    .filepond--file-status-sub {
+    opacity: 1;
+}
+
+.fi-body .fi-ta-row:has([data-row-target]) {
+    cursor: pointer;
+}
+
+.fi-body .fi-ta-row:has([data-row-target]):hover {
+    background-color: var(--color-gray-50);
+}
+
+.dark .fi-body .fi-ta-row:has([data-row-target]):hover {
+    background-color: rgb(255 255 255 / 0.05);
+}
+
+.fi-body input.filepond--browser{
+    display: none;
+}
+
+.fi-body .filepond--drop-label,
+.fi-body .filepond--drop-label label {
+    cursor: pointer;
+}
+
+.fi-body .filepond--root[data-disabled] .filepond--drop-label,
+.fi-body .filepond--root[data-disabled] .filepond--drop-label label {
+    cursor: default;
+}
+
+.fi-body .filepond--drop-label:hover {
+    background-color: var(--color-gray-50);
+}
+
+.dark .fi-body .filepond--drop-label:hover {
+    background-color: rgb(255 255 255 / 0.05);
+}
+
+.fi-body :focus-visible {
+    outline: 2px solid var(--color-gray-950);
+    outline-offset: 2px;
+}
+
+.dark .fi-body :focus-visible {
+    outline-color: rgb(255 255 255);
+}
+
+.fi-body .fi-fo-repeater-item.fi-collapsed .fi-fo-repeater-item-header-collapse-action,
+.fi-body .fi-fo-repeater-item:not(.fi-collapsed) .fi-fo-repeater-item-header-expand-action {
+    visibility: hidden;
+}
+
+/*
+ * Text on green buttons is black (WCAG 1.4.3)
+ */
+.fi-body .fi-btn.fi-color.fi-color-success {
+    --text: var(--color-gray-950);
+    --hover-text: var(--color-gray-950);
+}

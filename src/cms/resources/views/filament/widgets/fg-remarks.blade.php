@@ -1,6 +1,6 @@
 <x-filament-widgets::widget>
     <x-filament::section>
-        <form wire:submit="submit">
+        <form novalidate wire:submit="submit">
             {{ $this->form }}
 
             <x-filament::button type="submit" class="mt-3">

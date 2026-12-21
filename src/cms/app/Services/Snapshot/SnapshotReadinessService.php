@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Services\Snapshot;
 
 use App\ValueObjects\Snapshot\MissingRequiredField;
-use Filament\Forms\Components\Component;
 use Filament\Forms\Components\Field;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Components\Wizard\Step;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Wizard\Step;
+use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
 
 use function __;
@@ -38,20 +38,22 @@ class SnapshotReadinessService
     /**
      * @return array<int, MissingRequiredField>
      */
-    public function getMissingRequiredFields(Form $form): array
+    public function getMissingRequiredFields(Schema $schema): array
     {
         $missingRequiredFields = [];
 
-        foreach ($form->getComponents(withHidden: false) as $component) {
-            $this->collectMissingRequiredFields($component, null, $missingRequiredFields);
+        foreach ($schema->getComponents(withHidden: false) as $component) {
+            if ($component instanceof Component) {
+                $this->collectMissingRequiredFields($component, null, $missingRequiredFields);
+            }
         }
 
         return $missingRequiredFields;
     }
 
-    public function isReadyForSnapshot(Form $form): bool
+    public function isReadyForSnapshot(Schema $schema): bool
     {
-        return $this->getMissingRequiredFields($form) === [];
+        return $this->getMissingRequiredFields($schema) === [];
     }
 
     /**
@@ -86,15 +88,17 @@ class SnapshotReadinessService
 
         if ($component instanceof Field && $component->isRequired() && $this->isBlank($component)) {
             $missingRequiredFields[] = new MissingRequiredField(
-                statePath: $component->getStatePath(),
+                statePath: $component->getStatePath() ?? $component->getName(),
                 label: $this->resolveFieldLabel($component),
                 stepLabel: $stepLabel,
             );
         }
 
-        foreach ($component->getChildComponentContainers(withHidden: false) as $childComponentContainer) {
+        foreach ($component->getChildSchemas(withHidden: false) as $childComponentContainer) {
             foreach ($childComponentContainer->getComponents(withHidden: false) as $childComponent) {
-                $this->collectMissingRequiredFields($childComponent, $stepLabel, $missingRequiredFields);
+                if ($childComponent instanceof Component) {
+                    $this->collectMissingRequiredFields($childComponent, $stepLabel, $missingRequiredFields);
+                }
             }
         }
     }

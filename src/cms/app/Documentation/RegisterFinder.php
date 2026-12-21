@@ -39,7 +39,7 @@ class RegisterFinder
 
         // Filament falls back to the default panel for an unknown id, so a typo
         // in --panel would silently document the wrong thing.
-        if (is_string($panelId) && $panelId !== '' && $panel->getId() !== $panelId) {
+        if ($panel === null || (is_string($panelId) && $panelId !== '' && $panel->getId() !== $panelId)) {
             throw new RuntimeException(sprintf('Unknown Filament panel "%s".', $panelId));
         }
 

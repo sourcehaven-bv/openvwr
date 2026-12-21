@@ -16,6 +16,7 @@ use App\Models\States\Snapshot\Approved;
 use App\Models\States\Snapshot\Established;
 use App\Models\States\Snapshot\InReview;
 use App\Models\States\Snapshot\Obsolete;
+use Filament\Actions\Testing\TestAction;
 use Livewire\Features\SupportTesting\Testable;
 use Tests\Feature\FeatureTestCase;
 use Tests\Helpers\Model\OrganisationTestHelper;
@@ -73,11 +74,9 @@ it('does not offer established in the status change list', function (): void {
     $test = $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ViewSnapshot::class, ['record' => $snapshot->id]);
 
-    expect(static function () use ($test): void {
-        $test->callInfolistAction(ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'snapshot_status_change', data: [
-            'state' => Established::$name,
-        ]);
-    })->toThrow(InvalidArgumentException::class);
+    $test->callInfolistAction(ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'snapshot_status_change', data: [
+        'state' => Established::$name,
+    ])->assertHasActionErrors(['state']);
 
     expect($snapshot->refresh()->state)
         ->toBeInstanceOf(Approved::class);
@@ -105,7 +104,9 @@ it('is hidden on a version that is finished', function (): void {
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ViewSnapshot::class, ['record' => $snapshot->id])
-        ->assertInfolistActionHidden(ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'snapshot_establish');
+        ->assertActionDoesNotExist(
+            TestAction::make('snapshot_establish')->schemaComponent(ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'infolist'),
+        );
 });
 
 // The button's colour is the readiness signal: green once the approvals are in and every
@@ -174,21 +175,23 @@ function forgeEstablish(
 dataset('forged establish requests', [
     'mounting and calling the action' => [
         static function (Testable $livewire): void {
-            $livewire->call('mountInfolistAction', 'snapshot_establish', ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'infolist')
-                ->call('callMountedInfolistAction');
+            $livewire->call(
+                'mountAction',
+                'snapshot_establish',
+                [],
+                ['schemaComponent' => 'infolist.' . ViewInfoTab::SECTION_KEY_STATUS_FLOW],
+            )
+                ->call('callMountedAction');
         },
     ],
-    // Marking the action as mounted in the same request skips mountInfolistAction()
+    // Marking the action as mounted in the same request skips mountAction()
     // altogether.
     'calling an action marked as mounted' => [
         static function (Testable $livewire): void {
             $livewire->update(
-                calls: [['method' => 'callMountedInfolistAction', 'params' => [], 'path' => '']],
+                calls: [['method' => 'callMountedAction', 'params' => [], 'path' => '']],
                 updates: [
-                    'mountedInfolistActions' => ['snapshot_establish'],
-                    'mountedInfolistActionsData' => [[]],
-                    'mountedInfolistActionsComponent' => ViewInfoTab::SECTION_KEY_STATUS_FLOW,
-                    'mountedInfolistActionsInfolist' => 'infolist',
+                    'mountedActions' => [['name' => 'snapshot_establish', 'arguments' => [], 'data' => [], 'context' => ['schemaComponent' => 'infolist.' . ViewInfoTab::SECTION_KEY_STATUS_FLOW]]],
                 ],
             );
         },

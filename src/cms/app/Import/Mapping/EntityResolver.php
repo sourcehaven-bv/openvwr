@@ -255,14 +255,13 @@ class EntityResolver
         $blanks = [];
 
         foreach (Schema::getColumns($model->getTable()) as $column) {
-            Assert::isArray($column);
-            $name = $column['name'] ?? null;
+            $name = $column['name'];
 
-            if (!is_string($name) || in_array($name, $skip, true)) {
+            if (in_array($name, $skip, true)) {
                 continue;
             }
 
-            if (($column['nullable'] ?? true) === true || ($column['default'] ?? null) !== null) {
+            if ($column['nullable'] === true || $column['default'] !== null) {
                 continue;
             }
 

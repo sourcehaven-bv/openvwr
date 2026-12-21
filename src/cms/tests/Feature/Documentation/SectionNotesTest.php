@@ -7,11 +7,12 @@ use App\Documentation\FormEnvironment;
 use App\Documentation\SectionNotes;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Filament\Resources\DocumentResource;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Grid;
 use Tests\Fixtures\Documentation\AwkwardNotesResource;
+use Tests\Helpers\FilamentTestHelper;
 
 beforeEach(function (): void {
     $this->environment = new FormEnvironment();
@@ -35,7 +36,7 @@ it('finds the first field in a flat list', function (): void {
 
 it('looks inside layout components for the first field', function (): void {
     $name = $this->notes->firstFieldName([
-        Grid::make()->schema([TextInput::make('verstopt')]),
+        Grid::make()->container(FilamentTestHelper::createTestForm())->schema([TextInput::make('verstopt')]),
     ]);
 
     expect($name)->toBe('verstopt');

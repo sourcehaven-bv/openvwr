@@ -4,34 +4,34 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\AlgorithmRecordResource;
 
+use App\Filament\Forms\Components\ProcessingRecordStep;
 use App\Filament\Forms\Components\ProcessingRecordWizard;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Components\Wizard\Step;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 
 use function __;
 
 class AlgorithmRecordResourceForm
 {
-    public static function stepsForm(Form $form): Form
+    public static function stepsForm(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 ProcessingRecordWizard::make()
                     ->schema([
-                        Step::make(__('algorithm_record.step_processing_name'))
+                        ProcessingRecordStep::make(__('algorithm_record.step_processing_name'))
                             ->schema(AlgorithmRecordResourceFormSchemas::getProcessingName()),
-                        Step::make(__('algorithm_record.step_responsible_use'))
+                        ProcessingRecordStep::make(__('algorithm_record.step_responsible_use'))
                             ->schema(AlgorithmRecordResourceFormSchemas::getResponsibleUse()),
-                        Step::make(__('algorithm_record.step_mechanics'))
+                        ProcessingRecordStep::make(__('algorithm_record.step_mechanics'))
                             ->schema(AlgorithmRecordResourceFormSchemas::getMechanics()),
-                        Step::make(__('algorithm_record.step_meta'))
+                        ProcessingRecordStep::make(__('algorithm_record.step_meta'))
                             ->schema(AlgorithmRecordResourceFormSchemas::getMeta()),
-                        Step::make(__('algorithm_record.step_impact'))
+                        ProcessingRecordStep::make(__('algorithm_record.step_impact'))
                             ->schema(AlgorithmRecordResourceFormSchemas::getImpact()),
-                        Step::make(__('algorithm_record.step_validation'))
+                        ProcessingRecordStep::make(__('algorithm_record.step_validation'))
                             ->schema(AlgorithmRecordResourceFormSchemas::getValidation()),
-                        Step::make(__('algorithm_record.step_attachments'))
+                        ProcessingRecordStep::make(__('algorithm_record.step_attachments'))
                             ->schema(AlgorithmRecordResourceFormSchemas::getAttachments()),
                     ])
                     ->skippable()
@@ -40,10 +40,10 @@ class AlgorithmRecordResourceForm
             ]);
     }
 
-    public static function onePageForm(Form $form): Form
+    public static function onePageForm(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Section::make(__('algorithm_record.step_processing_name'))
                     ->schema(AlgorithmRecordResourceFormSchemas::getProcessingName())
                     ->extraAttributes(['data-onepage-section' => 'step_processing_name']),

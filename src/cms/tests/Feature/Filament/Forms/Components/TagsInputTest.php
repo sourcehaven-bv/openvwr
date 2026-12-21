@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\Authorization\Permission;
 use App\Enums\LabelColor;
 use App\Filament\Forms\Components\TagsInput;
+use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Tag;
 use Tests\Helpers\FilamentTestHelper;
 use Tests\Helpers\Model\OrganisationTestHelper;
@@ -40,7 +41,7 @@ it('labels the selected labels with their colour', function (): void {
     $tag = Tag::factory()->for($organisation)->create(['color' => LabelColor::PURPLE]);
 
     $tagsInput = TagsInput::make();
-    $tagsInput->container(FilamentTestHelper::createTestForm());
+    $tagsInput->container(FilamentTestHelper::createTestForm()->model(AvgResponsibleProcessingRecord::class));
     $tagsInput->state([$tag->id->toString()]);
 
     $labels = $tagsInput->getOptionLabels();
@@ -56,22 +57,33 @@ it('labels nothing when no labels are selected', function (): void {
     $this->withFilamentSession($user, $organisation);
 
     $tagsInput = TagsInput::make();
-    $tagsInput->container(FilamentTestHelper::createTestForm());
+    $tagsInput->container(FilamentTestHelper::createTestForm()->model(AvgResponsibleProcessingRecord::class));
     $tagsInput->state([]);
 
     expect($tagsInput->getOptionLabels())->toBe([]);
 });
 
 it('does not label selected labels from another organisation', function (): void {
+    $otherTag = Tag::factory()->create();
     $organisation = OrganisationTestHelper::create();
     $user = UserTestHelper::createForOrganisation($organisation);
     $this->withFilamentSession($user, $organisation);
 
-    $otherTag = Tag::factory()->create();
+
 
     $tagsInput = TagsInput::make();
-    $tagsInput->container(FilamentTestHelper::createTestForm());
+    $tagsInput->container(FilamentTestHelper::createTestForm()->model(AvgResponsibleProcessingRecord::class));
     $tagsInput->state([$otherTag->id->toString()]);
 
     expect($tagsInput->getOptionLabels())->toBe([]);
+});
+
+it('lists recent tags only from the active organisation', function (): void {
+    $other = Tag::factory()->create();
+    $organisation = OrganisationTestHelper::create();
+    $tag = Tag::factory()->recycle($organisation)->create();
+    $this->asFilamentOrganisationUser($organisation);
+
+    $options = TagsInput::groupedTagOptions()[__('general.picker_recent')];
+    expect($options)->toHaveKey($tag->id->toString())->not->toHaveKey($other->id->toString());
 });

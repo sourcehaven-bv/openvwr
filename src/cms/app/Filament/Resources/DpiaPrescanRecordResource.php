@@ -11,15 +11,19 @@ use App\Filament\Resources\DpiaPrescanRecordResource\DpiaPrescanRecordResourceFo
 use App\Filament\Resources\DpiaPrescanRecordResource\DpiaPrescanRecordResourceTable;
 use App\Filament\Resources\DpiaPrescanRecordResource\Pages;
 use App\Models\Dpia\DpiaPrescanRecord;
-use Filament\Forms\Form;
+use BackedEnum;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 use function __;
 
+/**
+ * @extends Resource<DpiaPrescanRecord>
+ */
 class DpiaPrescanRecordResource extends Resource
 {
     protected static ?string $model = DpiaPrescanRecord::class;
-    protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-check';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
     // Sorted before the DPIA itself: the pre-scan is what you fill in first.
     protected static ?int $navigationSort = 1;
@@ -29,11 +33,11 @@ class DpiaPrescanRecordResource extends Resource
         return __(NavigationGroup::DPIA->value);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
         return match (Authentication::user()->register_layout) {
-            RegisterLayout::STEPS => DpiaPrescanRecordResourceForm::stepsForm($form),
-            RegisterLayout::ONE_PAGE => DpiaPrescanRecordResourceForm::onePageForm($form),
+            RegisterLayout::STEPS => DpiaPrescanRecordResourceForm::stepsForm($schema),
+            RegisterLayout::ONE_PAGE => DpiaPrescanRecordResourceForm::onePageForm($schema),
         };
     }
 

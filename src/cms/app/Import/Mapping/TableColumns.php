@@ -6,7 +6,6 @@ namespace App\Import\Mapping;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
-use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 
@@ -30,9 +29,6 @@ class TableColumns
         if (!array_key_exists($table, $this->tables)) {
             $types = [];
             foreach (Schema::getColumns($table) as $column) {
-                Assert::isArray($column);
-                Assert::string($column['name']);
-                Assert::string($column['type_name']);
                 $types[$column['name']] = $column['type_name'];
             }
 

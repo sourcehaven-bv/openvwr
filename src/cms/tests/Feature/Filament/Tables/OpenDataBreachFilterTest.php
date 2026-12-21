@@ -21,7 +21,7 @@ it('narrows the register to breaches still being handled', function (): void {
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(
             ListDataBreachRecords::class,
-            queryParameters: ['tableFilters' => ['open' => ['value' => '1']]],
+            queryParameters: ['filters' => ['open' => ['value' => '1']]],
         )
         ->assertCanSeeTableRecords([$open])
         ->assertCanNotSeeTableRecords([$closed]);
@@ -44,7 +44,7 @@ it('narrows the register to breaches whose handling is finished', function (): v
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(
             ListDataBreachRecords::class,
-            queryParameters: ['tableFilters' => ['open' => ['value' => '0']]],
+            queryParameters: ['filters' => ['open' => ['value' => '0']]],
         )
         ->assertCanSeeTableRecords([$closedByState, $closedByDate])
         ->assertCanNotSeeTableRecords([$open]);
@@ -63,7 +63,7 @@ it('leaves the register untouched when the breach filter is not set', function (
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(
             ListDataBreachRecords::class,
-            queryParameters: ['tableFilters' => ['open' => ['value' => '']]],
+            queryParameters: ['filters' => ['open' => ['value' => '']]],
         )
         ->assertCanSeeTableRecords([$open, $closed]);
 });

@@ -15,12 +15,14 @@ use App\Models\ContactPerson;
 use App\Models\ContactPersonPosition;
 use App\Models\DataBreachRecord;
 use App\Models\Document;
+use App\Models\DocumentType;
 use App\Models\Dpia\DpiaPrescanRecord;
 use App\Models\Dpia\DpiaRecord;
 use App\Models\Organisation;
 use App\Models\Processor;
 use App\Models\Receiver;
 use App\Models\Responsible;
+use App\Models\RetentionPeriod;
 use App\Models\Snapshot;
 use App\Models\Stakeholder;
 use App\Models\StakeholderDataItem;
@@ -29,6 +31,7 @@ use App\Models\Tag;
 use App\Models\Wpg\WpgGoal;
 use App\Models\Wpg\WpgProcessingRecord;
 use App\Models\Wpg\WpgProcessingRecordService;
+use Tests\Helpers\Model\OrganisationTestHelper;
 
 it('has algorithmPublicationCategories', function (): void {
     $organisation = Organisation::factory()->create();
@@ -359,4 +362,13 @@ it('has wpgProcessingRecordServices', function (): void {
 
     expect($organisation->wpgProcessingRecordServices()->count())
         ->toBe(1);
+});
+
+it('owns document types and retention periods', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $type = DocumentType::factory()->recycle($organisation)->create();
+    $period = RetentionPeriod::factory()->recycle($organisation)->create();
+
+    expect($organisation->documentTypes()->whereKey($type->id)->exists())->toBeTrue()
+        ->and($organisation->retentionPeriods()->whereKey($period->id)->exists())->toBeTrue();
 });

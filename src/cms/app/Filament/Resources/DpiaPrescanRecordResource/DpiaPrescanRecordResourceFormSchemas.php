@@ -17,16 +17,16 @@ use App\Models\Document;
 use App\Services\Dpia\PrescanCriteria;
 use App\Services\Dpia\PrescanLiveStatus;
 use App\Services\Dpia\PrescanOutcomeSummary;
-use Filament\Forms\Components\Actions\Action;
+use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
-use Filament\Forms\Components\Component;
-use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Get;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\HtmlString;
 
 use function __;
@@ -105,9 +105,9 @@ class DpiaPrescanRecordResourceFormSchemas
      */
     private static function mandatoryNotice(): Component
     {
-        return Placeholder::make('dpia_mandatory_notice')
+        return TextEntry::make('dpia_mandatory_notice')
             ->hiddenLabel()
-            ->content(new HtmlString(
+            ->state(new HtmlString(
                 '<p class="text-sm text-danger-600 dark:text-danger-400 font-medium">'
                 . e(__('dpia_prescan_record.mandatory_notice_title'))
                 . '</p><p class="text-sm text-gray-500">'
@@ -142,9 +142,9 @@ class DpiaPrescanRecordResourceFormSchemas
                 ->live()
                 ->columnSpanFull(),
             // The counting rule applied, instead of stated.
-            Placeholder::make('ap_criteria_status')
+            TextEntry::make('ap_criteria_status')
                 ->hiddenLabel()
-                ->content(static fn (Get $get): HtmlString => PrescanLiveStatus::apCriteria($get))
+                ->state(static fn (Get $get): HtmlString => PrescanLiveStatus::apCriteria($get))
                 ->columnSpanFull(),
         ];
     }
@@ -162,9 +162,9 @@ class DpiaPrescanRecordResourceFormSchemas
                 ->descriptions(PrescanCriteria::edpbDescriptions())
                 ->live()
                 ->columnSpanFull(),
-            Placeholder::make('edpb_criteria_status')
+            TextEntry::make('edpb_criteria_status')
                 ->hiddenLabel()
-                ->content(static fn (Get $get): HtmlString => PrescanLiveStatus::edpbCriteria($get))
+                ->state(static fn (Get $get): HtmlString => PrescanLiveStatus::edpbCriteria($get))
                 ->columnSpanFull(),
         ];
     }
@@ -192,9 +192,9 @@ class DpiaPrescanRecordResourceFormSchemas
                 ])
                 ->live()
                 ->visible(FormHelper::isFieldEnabled('outside_eea')),
-            Placeholder::make('transfer_status')
+            TextEntry::make('transfer_status')
                 ->hiddenLabel()
-                ->content(static fn (Get $get): ?HtmlString => PrescanLiveStatus::transfer($get))
+                ->state(static fn (Get $get): ?HtmlString => PrescanLiveStatus::transfer($get))
                 ->visible(static fn (Get $get): bool => PrescanLiveStatus::transfer($get) !== null)
                 ->columnSpanFull(),
         ];
@@ -238,9 +238,9 @@ class DpiaPrescanRecordResourceFormSchemas
                 ->live()
                 ->visible(FormHelper::isFieldEnabled('algorithm'))
                 ->columnSpanFull(),
-            Placeholder::make('high_risk_ai_status')
+            TextEntry::make('high_risk_ai_status')
                 ->hiddenLabel()
-                ->content(static fn (Get $get): ?HtmlString => PrescanLiveStatus::highRiskAi($get))
+                ->state(static fn (Get $get): ?HtmlString => PrescanLiveStatus::highRiskAi($get))
                 ->visible(static fn (Get $get): bool => PrescanLiveStatus::highRiskAi($get) !== null)
                 ->columnSpanFull(),
         ];
@@ -282,9 +282,9 @@ class DpiaPrescanRecordResourceFormSchemas
             Section::make(__('dpia_prescan_record.outcome_heading'))
                 ->description(__('dpia_prescan_record.outcome_description'))
                 ->schema([
-                    Placeholder::make('outcome_preview')
+                    TextEntry::make('outcome_preview')
                         ->hiddenLabel()
-                        ->content(static function (Get $get): HtmlString {
+                        ->state(static function (Get $get): HtmlString {
                             return PrescanOutcomeSummary::render($get);
                         })
                         ->columnSpanFull(),

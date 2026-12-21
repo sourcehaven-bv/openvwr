@@ -16,7 +16,7 @@ use App\Models\SnapshotApproval;
 use App\Models\States\SnapshotState;
 use App\Services\DateFormatService;
 use App\Services\Snapshot\SnapshotApprovalService;
-use Filament\Tables\Actions\BulkAction;
+use Filament\Actions\BulkAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -80,7 +80,7 @@ class PersonalSnapshotApprovalResourceTable
                             ->keyBy('snapshot_source_type')
                             ->map(static function (Snapshot $snapshot): string {
                                 return __(sprintf('%s.model_singular', Str::snake(class_basename($snapshot->snapshot_source_type))));
-                            })->toArray();
+                            })->all();
                     }),
                 SelectFilter::make('state')
                     ->label(__('snapshot.state'))
@@ -90,10 +90,10 @@ class PersonalSnapshotApprovalResourceTable
                             ->map(static function ($value, $key): string {
                                 return __(sprintf('snapshot_state.label.%s', $key));
                             })
-                            ->toArray();
+                            ->all();
                     }),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkAction::make('snapshot_approval_approve')
                     ->label(__('snapshot_approval.approve'))
                     ->color('success')

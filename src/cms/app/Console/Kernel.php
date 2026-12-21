@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console;
 
 use App\Console\Commands\DocumentNotificationsSend;
+use App\Console\Commands\FormDraftDeleteExpired;
 use App\Console\Commands\SnapshotApprovalBatchNotifications;
 use App\Console\Commands\StaticWebsitePublishDue;
 use App\Console\Commands\StaticWebsiteRefresh;
@@ -45,6 +46,9 @@ class Kernel extends ConsoleKernel
             ->daily();
         $schedule->command(TransferPruneBundles::class)
             ->dailyAt('02:00');
+
+        $schedule->command(FormDraftDeleteExpired::class)
+            ->dailyAt('02:15');
 
         // weekly
         $schedule->command(SnapshotApprovalBatchNotifications::class)

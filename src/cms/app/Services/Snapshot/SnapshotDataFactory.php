@@ -8,6 +8,16 @@ use App\Config\Feature;
 use App\Models;
 use App\Models\Snapshot;
 use App\Models\SnapshotData;
+use App\Services\Snapshot\SnapshotSource\AlgorithmRecordDataFactory;
+use App\Services\Snapshot\SnapshotSource\AvgProcessorProcessingRecordDataFactory;
+use App\Services\Snapshot\SnapshotSource\AvgResponsibleProcessingRecordDataFactory;
+use App\Services\Snapshot\SnapshotSource\ContactPersonDataFactory;
+use App\Services\Snapshot\SnapshotSource\DpiaRecordDataFactory;
+use App\Services\Snapshot\SnapshotSource\ProcessorDataFactory;
+use App\Services\Snapshot\SnapshotSource\ReceiverDataFactory;
+use App\Services\Snapshot\SnapshotSource\ResponsibleDataFactory;
+use App\Services\Snapshot\SnapshotSource\SystemDataFactory;
+use App\Services\Snapshot\SnapshotSource\WpgProcessingRecordDataFactory;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 use Webmozart\Assert\Assert;
@@ -40,17 +50,17 @@ class SnapshotDataFactory
         $className = $snapshotSource::class;
 
         $snapshotSourceDataFactory = match ($className) {
-            Models\Algorithm\AlgorithmRecord::class => SnapshotSource\AlgorithmRecordDataFactory::class,
-            Models\Avg\AvgProcessorProcessingRecord::class => SnapshotSource\AvgProcessorProcessingRecordDataFactory::class,
-            Models\Avg\AvgResponsibleProcessingRecord::class => SnapshotSource\AvgResponsibleProcessingRecordDataFactory::class,
-            Models\Dpia\DpiaRecord::class => SnapshotSource\DpiaRecordDataFactory::class,
-            Models\Wpg\WpgProcessingRecord::class => SnapshotSource\WpgProcessingRecordDataFactory::class,
+            Models\Algorithm\AlgorithmRecord::class => AlgorithmRecordDataFactory::class,
+            Models\Avg\AvgProcessorProcessingRecord::class => AvgProcessorProcessingRecordDataFactory::class,
+            Models\Avg\AvgResponsibleProcessingRecord::class => AvgResponsibleProcessingRecordDataFactory::class,
+            Models\Dpia\DpiaRecord::class => DpiaRecordDataFactory::class,
+            Models\Wpg\WpgProcessingRecord::class => WpgProcessingRecordDataFactory::class,
 
-            Models\ContactPerson::class => SnapshotSource\ContactPersonDataFactory::class,
-            Models\Processor::class => SnapshotSource\ProcessorDataFactory::class,
-            Models\Receiver::class => SnapshotSource\ReceiverDataFactory::class,
-            Models\Responsible::class => SnapshotSource\ResponsibleDataFactory::class,
-            Models\System::class => SnapshotSource\SystemDataFactory::class,
+            Models\ContactPerson::class => ContactPersonDataFactory::class,
+            Models\Processor::class => ProcessorDataFactory::class,
+            Models\Receiver::class => ReceiverDataFactory::class,
+            Models\Responsible::class => ResponsibleDataFactory::class,
+            Models\System::class => SystemDataFactory::class,
 
             default => throw new InvalidArgumentException('missing snapshot-data factory for model'),
         };

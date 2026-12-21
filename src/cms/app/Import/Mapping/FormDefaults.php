@@ -6,7 +6,6 @@ namespace App\Import\Mapping;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
-use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 use function in_array;
@@ -90,9 +89,8 @@ class FormDefaults
         $lengths = [];
 
         foreach (Schema::getColumns($model->getTable()) as $column) {
-            Assert::isArray($column);
-            $name = $column['name'] ?? null;
-            Assert::string($name);
+            $name = $column['name'];
+
 
             $length = $this->length($column);
             if ($length !== null) {
@@ -148,7 +146,7 @@ class FormDefaults
             return false;
         }
 
-        return ($column['nullable'] ?? true) !== true && ($column['default'] ?? null) === null;
+        return $column['nullable'] !== true && $column['default'] === null;
     }
 
     /**

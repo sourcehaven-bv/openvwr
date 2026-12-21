@@ -12,6 +12,7 @@ use App\Models\Responsible;
 use App\Models\Tag;
 use App\Services\EntityNumberService;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
 
@@ -74,9 +75,9 @@ it('can create an entry with a new tag', function (): void {
             'avg_responsible_processing_record_service_id' => $avgResponsibleProcessingRecordService->id->toString(),
             'responsible_id' => [$responsible->id->toString()],
         ])
-        ->call('mountFormComponentAction', 'data.tags', 'createOption')
-        ->set('mountedFormComponentActionsData.0.name', $tagName)
-        ->call('callMountedFormComponentAction')
+        ->mountAction(TestAction::make('createOption')->schemaComponent('tags'))
+        ->set('mountedActions.0.data.name', $tagName)
+        ->call('callMountedAction')
         ->assertHasNoFormErrors()
         ->call('create')
         ->assertHasNoFormErrors();
@@ -317,12 +318,12 @@ it('can create an entry using form components', function (): void {
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(CreateAvgResponsibleProcessingRecord::class)
-        ->call('mountFormComponentAction', 'data.avg_responsible_processing_record_service_id', 'createOption')
-        ->set('mountedFormComponentActionsData.0.name', $avgResponsibleProcessingRecordService->name)
-        ->call('callMountedFormComponentAction')
-        ->call('mountFormComponentAction', 'data.responsible_id', 'createOption')
-        ->set('mountedFormComponentActionsData.0.name', $responsible->name)
-        ->call('callMountedFormComponentAction')
+        ->mountAction(TestAction::make('createOption')->schemaComponent('avg_responsible_processing_record_service_id'))
+        ->set('mountedActions.0.data.name', $avgResponsibleProcessingRecordService->name)
+        ->call('callMountedAction')
+        ->mountAction(TestAction::make('createOption')->schemaComponent('responsible_id'))
+        ->set('mountedActions.0.data.name', $responsible->name)
+        ->call('callMountedAction')
         ->set('data.name', fake()->word())
         ->call('create')
         ->assertHasNoFormErrors();

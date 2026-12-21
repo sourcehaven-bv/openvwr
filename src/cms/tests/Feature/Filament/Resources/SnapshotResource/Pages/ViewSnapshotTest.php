@@ -23,6 +23,7 @@ use App\Models\States\Snapshot\InReview;
 use App\Models\States\Snapshot\Obsolete;
 use App\Models\User;
 use App\Models\Wpg\WpgProcessingRecord;
+use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
 
@@ -368,7 +369,9 @@ it('offers no status change on a concept', function (): void {
         ->createLivewireTestable(ViewSnapshot::class, [
             'record' => $snapshot->getRouteKey(),
         ])
-        ->assertInfolistActionHidden(ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'snapshot_status_change');
+        ->assertActionDoesNotExist(
+            TestAction::make('snapshot_status_change')->schemaComponent(ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'infolist'),
+        );
 
     expect(transitionOptions($snapshot))
         ->toBe([]);
@@ -805,7 +808,12 @@ it('hides a forward skip transition when the user lacks the target permission', 
         ->createLivewireTestable(ViewSnapshot::class, [
             'record' => $snapshot->getRouteKey(),
         ])
-        ->assertInfolistActionHidden(ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'snapshot_establish');
+        ->assertActionDoesNotExist(
+            TestAction::make('snapshot_establish')->schemaComponent(
+                ViewInfoTab::SECTION_KEY_STATUS_FLOW,
+                'infolist',
+            ),
+        );
 });
 
 it('establishes straight from review when the skip transition is triggered from the page', function (): void {

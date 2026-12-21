@@ -11,12 +11,12 @@ use App\Filament\Forms\Components\Repeater\DpiaRisksRepeater;
 use App\Filament\Forms\Components\Section\InformationBlockSection;
 use App\Filament\Forms\FormHelper;
 use App\Services\Dpia\DpiaSectionNotice;
-use Filament\Forms\Components\Component;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Get;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\HtmlString;
 
 use function __;
@@ -44,9 +44,9 @@ class DpiaRecordResourceAssessmentSchemas
     public static function getPersonalData(): array
     {
         return [
-            Placeholder::make('personal_data_intro')
+            TextEntry::make('personal_data_intro')
                 ->hiddenLabel()
-                ->content(__('dpia_record.personal_data_intro'))
+                ->state(__('dpia_record.personal_data_intro'))
                 ->columnSpanFull(),
             DpiaPersonalDataRepeater::make()
                 ->columnSpanFull(),
@@ -90,9 +90,9 @@ class DpiaRecordResourceAssessmentSchemas
             DpiaRisksRepeater::make()
                 ->columnSpanFull(),
             // Live aandachtspunt: which risks no measure addresses yet.
-            Placeholder::make('risks_notice')
+            TextEntry::make('risks_notice')
                 ->hiddenLabel()
-                ->content(static fn (Get $get): ?HtmlString => DpiaSectionNotice::risks($get))
+                ->state(static fn (Get $get): ?HtmlString => DpiaSectionNotice::risks($get))
                 ->visible(static fn (Get $get): bool => DpiaSectionNotice::risks($get) !== null)
                 ->columnSpanFull(),
             Textarea::make('risks_additional_information')
@@ -118,9 +118,9 @@ class DpiaRecordResourceAssessmentSchemas
             ),
             DpiaMeasuresRepeater::make()
                 ->columnSpanFull(),
-            Placeholder::make('measures_notice')
+            TextEntry::make('measures_notice')
                 ->hiddenLabel()
-                ->content(static fn (Get $get): ?HtmlString => DpiaSectionNotice::measures($get))
+                ->state(static fn (Get $get): ?HtmlString => DpiaSectionNotice::measures($get))
                 ->visible(static fn (Get $get): bool => DpiaSectionNotice::measures($get) !== null)
                 ->columnSpanFull(),
             Textarea::make('measures_additional_information')
@@ -173,9 +173,9 @@ class DpiaRecordResourceAssessmentSchemas
                 ]),
             // Warns as soon as a measure leaves a high residual risk, so the
             // artikel 36 obligation surfaces here and not only in paragraaf 17.
-            Placeholder::make('ap_consultation_hint')
+            TextEntry::make('ap_consultation_hint')
                 ->hiddenLabel()
-                ->content(new HtmlString(
+                ->state(new HtmlString(
                     '<p class="text-sm text-warning-600 dark:text-warning-400">'
                     . e(__('dpia_record.ap_consultation_warning'))
                     . '</p>',

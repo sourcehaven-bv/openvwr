@@ -17,9 +17,9 @@ use App\Filament\Resources\SnapshotResource;
 use App\Models\Snapshot;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Infolists\Components\Tabs;
-use Filament\Infolists\Infolist;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\On;
@@ -107,10 +107,10 @@ class ViewSnapshot extends InvitedViewRecord
         return parent::render();
     }
 
-    public function infolist(Infolist $infolist): Infolist
+    public function infolist(Schema $schema): Schema
     {
-        return $infolist
-            ->schema([
+        return $schema
+            ->components([
                 Tabs::make()
                     ->tabs([
                         ViewInfoTab::make(__('snapshot.tab_info'))

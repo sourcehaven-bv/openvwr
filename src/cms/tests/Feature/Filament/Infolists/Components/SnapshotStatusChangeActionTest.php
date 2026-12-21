@@ -10,6 +10,7 @@ use App\Models\States\Snapshot\Approved;
 use App\Models\States\Snapshot\Established;
 use App\Models\States\Snapshot\InReview;
 use App\Models\States\Snapshot\Obsolete;
+use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
 
 // The status button lives beside the status flow instead of in the page header, and
@@ -44,7 +45,9 @@ it('is hidden on a snapshot that can no longer move', function (): void {
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ViewSnapshot::class, ['record' => $snapshot->id])
-        ->assertInfolistActionHidden(ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'snapshot_status_change');
+        ->assertActionDoesNotExist(
+            TestAction::make('snapshot_status_change')->schemaComponent(ViewInfoTab::SECTION_KEY_STATUS_FLOW, 'infolist'),
+        );
 });
 
 it('no longer offers the status change in the page header', function (): void {

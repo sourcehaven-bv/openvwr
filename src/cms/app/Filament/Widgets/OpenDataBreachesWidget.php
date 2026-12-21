@@ -38,7 +38,7 @@ class OpenDataBreachesWidget extends Widget
 
     protected static ?int $sort = 1;
     protected int|string|array $columnSpan = 'full';
-    protected static string $view = 'filament.widgets.open-data-breaches';
+    protected string $view = 'filament.widgets.open-data-breaches';
 
     /** @var array<string, DataBreachRecordCollection> */
     private static array $records = [];
@@ -78,7 +78,7 @@ class OpenDataBreachesWidget extends Widget
     public function getAllUrl(): string
     {
         return DataBreachRecordResource::getUrl(parameters: [
-            'tableFilters' => ['open' => ['value' => '1']],
+            'filters' => ['open' => ['value' => '1']],
         ]);
     }
 

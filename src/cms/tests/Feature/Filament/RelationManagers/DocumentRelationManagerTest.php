@@ -11,16 +11,20 @@ use App\Models\DataBreachRecord;
 use App\Models\Document;
 use App\Models\DocumentType;
 use App\Services\AuditLog\Register\LinksDetachedEvent;
-use Filament\Tables\Actions\DeleteBulkAction;
+use Filament\Actions\DeleteBulkAction;
+use Tests\Helpers\Model\OrganisationTestHelper;
 
 it('loads the table', function (): void {
+    $organisation = OrganisationTestHelper::create();
     $document = Document::factory()
+        ->recycle($organisation)
         ->create();
     $dataBreachRecord = DataBreachRecord::factory()
+        ->recycle($organisation)
         ->hasAttached($document)
         ->create();
 
-    $this->asFilamentUser()
+    $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(DocumentRelationManager::class, [
             'ownerRecord' => $dataBreachRecord,
             'pageClass' => EditDataBreachRecord::class,
@@ -29,16 +33,19 @@ it('loads the table', function (): void {
 });
 
 it('detaches documents without deleting them and audit logs the removed links', function (): void {
+    $organisation = OrganisationTestHelper::create();
     AuditLog::spy();
 
     $documents = Document::factory()
+        ->recycle($organisation)
         ->count(3)
         ->create();
     $dataBreachRecord = DataBreachRecord::factory()
+        ->recycle($organisation)
         ->hasAttached($documents)
         ->create();
 
-    $this->asFilamentUser()
+    $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(DocumentRelationManager::class, [
             'ownerRecord' => $dataBreachRecord,
             'pageClass' => EditDataBreachRecord::class,
@@ -55,15 +62,20 @@ it('detaches documents without deleting them and audit logs the removed links', 
             && $event->recordType === $dataBreachRecord->getMorphClass()
             && $event->recordId === $dataBreachRecord->id->toString()
             && $event->relation === 'documents'
-            && $event->relatedIds === [$documents[0]->id->toString(), $documents[1]->id->toString()])
+            && count($event->relatedIds) === 2 && array_diff(
+                [$documents[0]->id->toString(), $documents[1]->id->toString()],
+                $event->relatedIds,
+            ) === [])
         ->once();
 });
 
 it('keeps the resource bulk actions for a has-many relation', function (): void {
+    $organisation = OrganisationTestHelper::create();
     $documentType = DocumentType::factory()
+        ->recycle($organisation)
         ->create();
 
-    $this->asFilamentUser()
+    $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(DocumentRelationManager::class, [
             'ownerRecord' => $documentType,
             'pageClass' => EditDocumentType::class,

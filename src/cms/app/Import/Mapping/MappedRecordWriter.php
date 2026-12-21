@@ -225,7 +225,7 @@ class MappedRecordWriter
                 $this->fillSubRecord($entity, $relationTarget, $profile, $row, $index);
 
                 // Keys are UUID objects, which cannot be used as array keys.
-                $entityKey = $entity->getKey();
+                $entityKey = $entity->getAttribute('id');
                 Assert::isInstanceOf($entityKey, UuidInterface::class);
                 $relation->syncWithoutDetaching([$entityKey->toString()]);
             }

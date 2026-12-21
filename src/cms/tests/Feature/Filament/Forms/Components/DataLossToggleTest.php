@@ -6,10 +6,9 @@ use App\Filament\Forms\Components\DataLossToggle;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Processor;
+use Livewire\Livewire;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
-
-use function Pest\Livewire\livewire;
 
 function editPageForRecordWithProcessors(bool $withProcessor): array
 {
@@ -33,7 +32,7 @@ it('asks for confirmation when processors would be discarded', function (): void
 
     $this->asFilamentUser($user);
 
-    livewire(EditAvgResponsibleProcessingRecord::class, [
+    Livewire::test(EditAvgResponsibleProcessingRecord::class, [
         'record' => $avgResponsibleProcessingRecord->getRouteKey(),
     ])
         ->set('data.has_processors', false)
@@ -48,7 +47,7 @@ it('keeps the toggle on while the confirmation is pending', function (): void {
 
     $this->asFilamentUser($user);
 
-    livewire(EditAvgResponsibleProcessingRecord::class, [
+    Livewire::test(EditAvgResponsibleProcessingRecord::class, [
         'record' => $avgResponsibleProcessingRecord->getRouteKey(),
     ])
         ->set('data.has_processors', false)
@@ -60,7 +59,7 @@ it('does not ask for confirmation when there is nothing to lose', function (): v
 
     $this->asFilamentUser($user);
 
-    livewire(EditAvgResponsibleProcessingRecord::class, [
+    Livewire::test(EditAvgResponsibleProcessingRecord::class, [
         'record' => $avgResponsibleProcessingRecord->getRouteKey(),
     ])
         ->set('data.has_processors', false)
@@ -72,10 +71,10 @@ it('turns the toggle off once the confirmation is accepted', function (): void {
 
     $this->asFilamentUser($user);
 
-    livewire(EditAvgResponsibleProcessingRecord::class, [
+    Livewire::test(EditAvgResponsibleProcessingRecord::class, [
         'record' => $avgResponsibleProcessingRecord->getRouteKey(),
     ])
         ->set('data.has_processors', false)
-        ->call('callMountedFormComponentAction')
+        ->call('callMountedAction')
         ->assertFormSet(['has_processors' => false]);
 });

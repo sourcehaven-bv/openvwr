@@ -116,7 +116,7 @@ class ZipImporter
     {
         $filePathParts = Str::of($filePath)->explode(DIRECTORY_SEPARATOR);
         $factoryName = $filePathParts->offsetGet(0);
-        Assert::string($factoryName);
+
 
         if (!array_key_exists($factoryName, $this->factories)) {
             Log::debug('no factory found', ['factoryName' => $factoryName]);

@@ -11,6 +11,16 @@ use App\Filament\NavigationGroups\NavigationGroup;
 use App\Filament\OnePageLayoutRenderHooks;
 use App\Filament\Pages\Manual\Handleiding;
 use App\Filament\Pages\Profile;
+use App\Filament\Resources\AlgorithmRecordResource\Pages\CreateAlgorithmRecord;
+use App\Filament\Resources\AlgorithmRecordResource\Pages\EditAlgorithmRecord;
+use App\Filament\Resources\AvgProcessorProcessingRecordResource\Pages\CreateAvgProcessorProcessingRecord;
+use App\Filament\Resources\AvgProcessorProcessingRecordResource\Pages\EditAvgProcessorProcessingRecord;
+use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\CreateAvgResponsibleProcessingRecord;
+use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgResponsibleProcessingRecord;
+use App\Filament\Resources\DataBreachRecord\Pages\CreateDataBreachRecord;
+use App\Filament\Resources\DataBreachRecord\Pages\EditDataBreachRecord;
+use App\Filament\Resources\WpgProcessingRecordResource\Pages\CreateWpgProcessingRecord;
+use App\Filament\Resources\WpgProcessingRecordResource\Pages\EditWpgProcessingRecord;
 use App\Filament\SimpleAvatarProvider;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\IPAllowFilter;
@@ -18,15 +28,23 @@ use App\Models\Organisation;
 use App\Services\Authentication\AuthenticationStrategy;
 use App\Services\Authentication\AuthenticationStrategyFactory;
 use Exception;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
 use Filament\FontProviders\LocalFontProvider;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Field;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationGroup as FilamentNavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Schemas\Components\Form;
 use Filament\Support\Assets\Css;
+use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentColor;
 use Filament\Support\Facades\FilamentView;
@@ -35,7 +53,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Route;
 use Illuminate\Session\Middleware\AuthenticateSession;
@@ -44,6 +62,7 @@ use Illuminate\Support\Facades\Route as RouteFacade;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Illuminate\View\View;
+use Livewire\Component;
 use Spatie\Csp\AddCspHeaders;
 use Webmozart\Assert\Assert;
 
@@ -69,8 +88,11 @@ class FilamentServiceProvider extends PanelProvider
         ]);
 
         FilamentAsset::register([
+            Js::make('wcag', base_path('resources/js/wcag.js')),
             Css::make('app', base_path('resources/css/app.css')),
         ]);
+
+        $this->configureComponents();
 
         // BODY_START rather than a topbar hook: the banner spans the full width
         // above the panel chrome, and renders on the login page too, where an
@@ -103,6 +125,23 @@ class FilamentServiceProvider extends PanelProvider
             },
         );
 
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_START,
+            static fn (): View => view('filament.skip_link'),
+        );
+        foreach ([PanelsRenderHook::CONTENT_START, PanelsRenderHook::SIMPLE_PAGE_START] as $hook) {
+            FilamentView::registerRenderHook($hook, static fn (): View => view('filament.main_content_anchor'));
+        }
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::SIDEBAR_NAV_START,
+            static fn (): View => view('filament.sidebar.close_on_escape'),
+        );
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            static fn (): ?View => Filament::auth()->guest() ? null : view('filament.session.expiry_warning'),
+        );
+
+        $this->registerAutosaveRenderHooks();
         OnePageLayoutRenderHooks::register();
     }
 
@@ -149,9 +188,9 @@ class FilamentServiceProvider extends PanelProvider
      * Under pratique the proxy selects the organisation, so switching goes
      * through its picker. rd=/ lands on the newly selected one.
      */
-    private function switchOrganisationMenuItem(): MenuItem
+    private function switchOrganisationMenuItem(): Action
     {
-        return MenuItem::make()
+        return Action::make('switch')
             ->label(static fn (): string => __('user.switch_organisation'))
             ->icon('heroicon-o-arrows-right-left')
             ->url(static fn (): string => Config::string('auth.pratique.select_tenant_url') . '?rd=%2F')
@@ -162,11 +201,11 @@ class FilamentServiceProvider extends PanelProvider
      * The manual, which lives in the panel itself so it can follow the same
      * feature flags as the rest of the interface.
      */
-    private function manualMenuItem(): MenuItem
+    private function manualMenuItem(): Action
     {
-        return MenuItem::make()
+        return Action::make('manual')
             ->url(static function (): string {
-                $panel = Filament::getCurrentPanel();
+                $panel = Filament::getCurrentOrDefaultPanel();
                 Assert::isInstanceOf($panel, Panel::class);
 
                 $route = request()->route();
@@ -240,14 +279,14 @@ class FilamentServiceProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->databaseNotifications()
-            ->databaseNotificationsPolling(null)
+            ->databaseNotificationsPollingInterval(null)
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
-                VerifyCsrfToken::class,
+                PreventRequestForgery::class,
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
@@ -259,9 +298,9 @@ class FilamentServiceProvider extends PanelProvider
             ], isPersistent: true)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->userMenuItems([
-                'account' => MenuItem::make()
+                'profile' => Action::make('profile')
                     ->url(static function (): string {
-                        $panel = Filament::getCurrentPanel();
+                        $panel = Filament::getCurrentOrDefaultPanel();
                         Assert::isInstanceOf($panel, Panel::class);
 
                         $route = request()->route();
@@ -280,5 +319,74 @@ class FilamentServiceProvider extends PanelProvider
             ->maxContentWidth('screen-2xl')
             ->sidebarWidth('25rem')
             ->favicon(asset('favicon.ico'));
+    }
+
+    private function registerAutosaveRenderHooks(): void
+    {
+        $autosavePages = [
+            CreateAvgResponsibleProcessingRecord::class,
+            EditAvgResponsibleProcessingRecord::class,
+            CreateAvgProcessorProcessingRecord::class,
+            EditAvgProcessorProcessingRecord::class,
+            CreateWpgProcessingRecord::class,
+            EditWpgProcessingRecord::class,
+            CreateAlgorithmRecord::class,
+            EditAlgorithmRecord::class,
+            CreateDataBreachRecord::class,
+            EditDataBreachRecord::class,
+        ];
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::PAGE_START,
+            static function (): ?View {
+                if (!Config::boolean('autosave.enabled')) {
+                    return null;
+                }
+
+                return view('filament.autosave.banner');
+            },
+            scopes: $autosavePages,
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::PAGE_HEADER_ACTIONS_BEFORE,
+            static function (): ?View {
+                if (!Config::boolean('autosave.enabled')) {
+                    return null;
+                }
+
+                return view('filament.autosave.status');
+            },
+            scopes: $autosavePages,
+        );
+    }
+
+    private function configureComponents(): void
+    {
+        foreach ([Radio::class, CheckboxList::class, Select::class] as $choiceField) {
+            $choiceField::configureUsing(static function (Field $field): void {
+                $field->validationMessages(['required' => __('validation.required_choice')]);
+            });
+        }
+
+        Form::configureUsing(static function (Form $form): void {
+            $form->extraAttributes(['novalidate' => 'novalidate'], merge: true);
+        });
+
+        EditAction::configureUsing(static function (EditAction $action): void {
+            $action->extraAttributes(['data-row-target' => 'true'], merge: true);
+        });
+
+        Repeater::configureUsing(static function (Repeater $repeater): void {
+            $repeater
+                ->extraAttributes(static function (Repeater $component): array {
+                    return ['data-state-path' => $component->getStatePath()];
+                }, merge: true)
+                ->addAction(static function (Action $action): Action {
+                    return $action->after(static function (Component $livewire, Repeater $component): void {
+                        $livewire->dispatch('repeater-item-added', statePath: $component->getStatePath());
+                    });
+                });
+        });
     }
 }

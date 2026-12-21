@@ -8,14 +8,16 @@ use App\Filament\Forms\DraftableForm;
 use App\Filament\Pages\Concerns\EnforcesRequiredFieldsWhenSubmitting;
 use App\Filament\Pages\Contracts\SavesConcepts;
 use App\Services\Snapshot\SnapshotReadinessService;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\CheckboxList;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Wizard;
-use Filament\Forms\Components\Wizard\Step;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Wizard;
+use Filament\Schemas\Components\Wizard\Step;
+use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
 use Livewire\Component;
 use Tests\Helpers\LivewireTestHelper;
@@ -36,7 +38,7 @@ uses(TestCase::class);
  *
  * @param array<string, mixed> $state
  */
-$readinessForm = static function (array $state = []): Form {
+$readinessForm = static function (array $state = []): Schema {
     $livewire = LivewireTestHelper::createTestFormComponent();
     $livewire->data = $state;
 
@@ -69,9 +71,9 @@ $readinessForm = static function (array $state = []): Form {
  *
  * @param array<int, mixed> $schema
  */
-$conceptForm = static function (array $schema): Form {
-    $livewire = new class extends Component implements HasForms, SavesConcepts
-    {
+$conceptForm = static function (array $schema): Schema {
+    $livewire = new class extends Component implements HasActions, HasForms, SavesConcepts {
+        use InteractsWithActions;
         use EnforcesRequiredFieldsWhenSubmitting;
         use InteractsWithForms;
 
@@ -221,7 +223,7 @@ it('falls back to the field name when it has no label', function (): void {
         ->statePath('data')
         ->schema([
             TextInput::make('name')
-                ->label('')
+                ->label(new HtmlString('<span></span>'))
                 ->required(),
         ]);
 

@@ -14,16 +14,19 @@ use App\Filament\Resources\ProcessorResource\ProcessorResourceForm;
 use App\Filament\Resources\ProcessorResource\ProcessorResourceInfolist;
 use App\Filament\Resources\ProcessorResource\ProcessorResourceTable;
 use App\Models\Processor;
-use Filament\Forms\Form;
-use Filament\Infolists\Infolist;
+use BackedEnum;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 use function __;
 
+/**
+ * @extends Resource<Processor>
+ */
 class ProcessorResource extends Resource
 {
     protected static ?string $model = Processor::class;
-    protected static ?string $navigationIcon = 'heroicon-o-users';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-users';
     protected static ?int $navigationSort = 2;
 
     public static function getNavigationGroup(): ?string
@@ -31,14 +34,14 @@ class ProcessorResource extends Resource
         return __(NavigationGroup::MANAGEMENT->value);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return ProcessorResourceForm::form($form);
+        return ProcessorResourceForm::form($schema);
     }
 
-    public static function infolist(Infolist $infolist): Infolist
+    public static function infolist(Schema $schema): Schema
     {
-        return ProcessorResourceInfolist::infolist($infolist);
+        return ProcessorResourceInfolist::infolist($schema);
     }
 
     public static function table(Table $table): Table

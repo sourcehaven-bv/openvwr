@@ -18,7 +18,7 @@ use App\Filament\Tables\ResponsibleFilter;
 use App\Filament\Tables\TagFilter;
 use App\Models\States\DataBreachRecordState;
 use App\Services\DateFormatService;
-use Filament\Tables\Actions\EditAction;
+use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -57,13 +57,13 @@ class DataBreachRecordResourceTable
             ->defaultSort('data_breach_records.updated_at', 'desc')
             ->emptyStateHeading(__('data_breach_record.table_empty_heading'))
             ->emptyStateDescription(null)
-            ->actionsColumnLabel(__('general.edit'))
-            ->actions([
+            ->recordActionsColumnLabel(__('general.edit'))
+            ->recordActions([
                 EditAction::make()
                     ->hiddenLabel()
                     ->tooltip(static fn (EditAction $action) => $action->getLabel()),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 TransferExportBulkAction::make(),
                 TransferCopyBulkAction::make(),
             ])
@@ -78,7 +78,7 @@ class DataBreachRecordResourceTable
                             ->map(static function ($value, $key): string {
                                 return __(sprintf('data_breach_record_state.label.%s', $key));
                             })
-                            ->toArray();
+                            ->all();
                     }),
                 TernaryFilter::make('ap_reported')
                     ->label(__('data_breach_record.ap_reported')),

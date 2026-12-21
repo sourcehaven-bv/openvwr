@@ -13,17 +13,20 @@ use App\Filament\Resources\AvgProcessorProcessingRecordResource\AvgProcessorProc
 use App\Filament\Resources\AvgProcessorProcessingRecordResource\AvgProcessorProcessingRecordResourceTable;
 use App\Filament\Resources\AvgProcessorProcessingRecordResource\Pages;
 use App\Models\Avg\AvgProcessorProcessingRecord;
-use Filament\Forms\Form;
-use Filament\Infolists\Infolist;
+use BackedEnum;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 use function __;
 
+/**
+ * @extends Resource<AvgProcessorProcessingRecord>
+ */
 class AvgProcessorProcessingRecordResource extends Resource
 {
     protected static bool $hasNavigationBadge = true;
     protected static ?string $model = AvgProcessorProcessingRecord::class;
-    protected static ?string $navigationIcon = 'heroicon-o-document-chart-bar';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-chart-bar';
     protected static ?int $navigationSort = 2;
 
     public static function getNavigationGroup(): ?string
@@ -31,19 +34,19 @@ class AvgProcessorProcessingRecordResource extends Resource
         return __(NavigationGroup::REGISTERS->value);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
         return match (Authentication::user()->register_layout) {
-            RegisterLayout::STEPS => AvgProcessorProcessingRecordResourceForm::stepsForm($form),
-            RegisterLayout::ONE_PAGE => AvgProcessorProcessingRecordResourceForm::onePageForm($form),
+            RegisterLayout::STEPS => AvgProcessorProcessingRecordResourceForm::stepsForm($schema),
+            RegisterLayout::ONE_PAGE => AvgProcessorProcessingRecordResourceForm::onePageForm($schema),
         };
     }
 
-    public static function infolist(Infolist $infolist): Infolist
+    public static function infolist(Schema $schema): Schema
     {
         return match (Authentication::user()->register_layout) {
-            RegisterLayout::STEPS => AvgProcessorProcessingRecordResourceInfolist::stepsInfolist($infolist),
-            RegisterLayout::ONE_PAGE => AvgProcessorProcessingRecordResourceInfolist::onePageInfolist($infolist),
+            RegisterLayout::STEPS => AvgProcessorProcessingRecordResourceInfolist::stepsInfolist($schema),
+            RegisterLayout::ONE_PAGE => AvgProcessorProcessingRecordResourceInfolist::onePageInfolist($schema),
         };
     }
 

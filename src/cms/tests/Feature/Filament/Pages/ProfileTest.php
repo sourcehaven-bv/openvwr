@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Filament\Pages\Profile;
 use App\Models\User;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
@@ -40,4 +41,8 @@ it('offers OTP enrolment and no proxy links under the builtin driver', function 
         ->assertSee(__('user.profile.one_time_password.title'))
         ->assertDontSee(__('user.profile.pratique_account.heading'))
         ->assertDontSee(__('user.switch_organisation'));
+});
+
+it('uses the translated profile menu label', function (): void {
+    expect(Profile::getLabel())->toBe(__('user.profile.my_profile'));
 });

@@ -54,21 +54,10 @@ class SelectSingleWithLookup extends Select
                 Hidden::make('organisation_id')
                     ->default(Authentication::organisation()->id->toString()),
             ])
-            ->formatStateUsing(static function (string|UuidInterface|null $state): ?string {
-                if ($state === null) {
-                    return null;
-                }
-
-                if ($state instanceof UuidInterface) {
-                    return $state->toString();
-                }
-
-                return $state;
-            })
             ->createOptionUsing(static function (array $data) use ($relatedModel): string {
                 Assert::isMap($data);
 
-                $key = $relatedModel::create($data)->getKey();
+                $key = $relatedModel::create($data)->getAttribute('id');
                 Assert::isInstanceOf($key, UuidInterface::class);
 
                 return $key->toString();

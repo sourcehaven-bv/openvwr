@@ -25,7 +25,7 @@ use Tests\Helpers\PratiqueTestHelper;
 
 function webhookController(): PratiqueWebhookController
 {
-    return new App\Http\Controllers\PratiqueWebhookController(
+    return new PratiqueWebhookController(
         app(PratiqueWebhookVerifier::class),
         app(PratiqueWebhookHandler::class),
     );

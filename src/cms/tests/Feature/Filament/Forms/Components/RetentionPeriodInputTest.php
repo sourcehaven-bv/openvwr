@@ -9,9 +9,8 @@ use App\Models\RetentionPeriod;
 use App\Models\Stakeholder;
 use App\Models\StakeholderDataItem;
 use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 use Tests\Helpers\Model\OrganisationTestHelper;
-
-use function Pest\Livewire\livewire;
 
 /**
  * A record with one gegeven whose bewaartermijn is $stored, opened for editing.
@@ -48,7 +47,7 @@ function editRecordWithRetentionPeriod(string $stored, ?string $listedTerm = nul
     test()->asFilamentOrganisationUser($organisation);
 
     return [
-        livewire(EditAvgResponsibleProcessingRecord::class, ['record' => $record->getRouteKey()]),
+        Livewire::test(EditAvgResponsibleProcessingRecord::class, ['record' => $record->getRouteKey()]),
         $dataItem,
     ];
 }
@@ -119,7 +118,7 @@ it('builds the hidden field plus the two visible fields', function (): void {
     expect($components)->toHaveCount(1);
 
     $names = [];
-    foreach ($components[0]->getChildComponents() as $child) {
+    foreach ($components[0]->getDefaultChildComponents() as $child) {
         $names[] = $child->getName();
     }
 

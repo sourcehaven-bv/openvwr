@@ -8,6 +8,7 @@ use App\Filament\Resources\PersonalSnapshotApprovalResource\Pages\ListPersonalSn
 use App\Models\Snapshot;
 use App\Models\SnapshotApproval;
 use App\Models\States\Snapshot\Approved;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
@@ -39,6 +40,11 @@ it('loads the list items', function (): void {
     $this->asFilamentUser($user)
         ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class)
         ->set('activeTab', ListPersonalSnapshotApprovalItems::TAB_ID_ALL)
+        ->assertTableFilterExists('state', static fn (SelectFilter $filter): bool => $filter->getOptions() !== [])
+        ->assertTableFilterExists(
+            'snapshot_source_type',
+            static fn (SelectFilter $filter): bool => $filter->getOptions() !== [],
+        )
         ->assertCanSeeTableRecords($snapshots);
 });
 

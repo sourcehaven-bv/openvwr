@@ -14,18 +14,21 @@ use App\Filament\Resources\WpgProcessingRecordResource\WpgProcessingRecordResour
 use App\Filament\Resources\WpgProcessingRecordResource\WpgProcessingRecordResourceInfolist;
 use App\Filament\Resources\WpgProcessingRecordResource\WpgProcessingRecordResourceTable;
 use App\Models\Wpg\WpgProcessingRecord;
-use Filament\Forms\Form;
-use Filament\Infolists\Infolist;
+use BackedEnum;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
 use function __;
 
+/**
+ * @extends Resource<WpgProcessingRecord>
+ */
 class WpgProcessingRecordResource extends Resource
 {
     protected static bool $hasNavigationBadge = true;
     protected static ?string $model = WpgProcessingRecord::class;
-    protected static ?string $navigationIcon = 'heroicon-o-document-magnifying-glass';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-magnifying-glass';
     protected static ?int $navigationSort = 3;
 
     public static function getNavigationGroup(): ?string
@@ -63,19 +66,19 @@ class WpgProcessingRecordResource extends Resource
         return Feature::wpgEnabled() && parent::canEdit($record);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
         return match (Authentication::user()->register_layout) {
-            RegisterLayout::STEPS => WpgProcessingRecordResourceForm::stepsForm($form),
-            RegisterLayout::ONE_PAGE => WpgProcessingRecordResourceForm::onePageForm($form),
+            RegisterLayout::STEPS => WpgProcessingRecordResourceForm::stepsForm($schema),
+            RegisterLayout::ONE_PAGE => WpgProcessingRecordResourceForm::onePageForm($schema),
         };
     }
 
-    public static function infolist(Infolist $infolist): Infolist
+    public static function infolist(Schema $schema): Schema
     {
         return match (Authentication::user()->register_layout) {
-            RegisterLayout::STEPS => WpgProcessingRecordResourceInfolist::stepsInfolist($infolist),
-            RegisterLayout::ONE_PAGE => WpgProcessingRecordResourceInfolist::onePageInfolist($infolist),
+            RegisterLayout::STEPS => WpgProcessingRecordResourceInfolist::stepsInfolist($schema),
+            RegisterLayout::ONE_PAGE => WpgProcessingRecordResourceInfolist::onePageInfolist($schema),
         };
     }
 

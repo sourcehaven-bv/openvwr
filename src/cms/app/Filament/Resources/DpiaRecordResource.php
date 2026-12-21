@@ -12,16 +12,20 @@ use App\Filament\Resources\DpiaRecordResource\DpiaRecordResourceForm;
 use App\Filament\Resources\DpiaRecordResource\DpiaRecordResourceTable;
 use App\Filament\Resources\DpiaRecordResource\Pages;
 use App\Models\Dpia\DpiaRecord;
-use Filament\Forms\Form;
+use BackedEnum;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 use function __;
 
+/**
+ * @extends Resource<DpiaRecord>
+ */
 class DpiaRecordResource extends Resource
 {
     protected static ?string $model = DpiaRecord::class;
-    protected static ?string $navigationIcon = 'heroicon-o-shield-exclamation';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-shield-exclamation';
     protected static ?int $navigationSort = 2;
 
     public static function getNavigationGroup(): ?string
@@ -29,11 +33,11 @@ class DpiaRecordResource extends Resource
         return __(NavigationGroup::DPIA->value);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
         return match (Authentication::user()->register_layout) {
-            RegisterLayout::STEPS => DpiaRecordResourceForm::stepsForm($form),
-            RegisterLayout::ONE_PAGE => DpiaRecordResourceForm::onePageForm($form),
+            RegisterLayout::STEPS => DpiaRecordResourceForm::stepsForm($schema),
+            RegisterLayout::ONE_PAGE => DpiaRecordResourceForm::onePageForm($schema),
         };
     }
 

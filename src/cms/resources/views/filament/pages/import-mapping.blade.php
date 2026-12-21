@@ -4,9 +4,9 @@
             {{ __('import_mapping.help') }}
         </p>
 
-        <x-filament-panels::form wire:submit="analyse">
+        <form class="fi-form grid gap-y-6" wire:submit="analyse">
             {{ $this->form }}
-        </x-filament-panels::form>
+        </form>
     @endif
 
     @if ($step === \App\Filament\Pages\ImportMapping::STEP_ARCHIVE)

@@ -18,15 +18,15 @@ use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Document;
 use App\Models\System;
 use App\Services\Dpia\SpecialCategoriesSummary;
-use Filament\Forms\Components\Component;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Get;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\HtmlString;
 
 use function __;
@@ -300,9 +300,9 @@ class DpiaRecordResourceFormSchemas
             // follows from the classification in paragraaf 2, and the ground is
             // recorded next to the gegeven it justifies. Asking a second time
             // is how a DPIA ends up contradicting itself.
-            Placeholder::make('special_categories_summary')
+            TextEntry::make('special_categories_summary')
                 ->hiddenLabel()
-                ->content(static fn (Get $get): HtmlString => SpecialCategoriesSummary::render($get))
+                ->state(static fn (Get $get): HtmlString => SpecialCategoriesSummary::render($get))
                 ->columnSpanFull(),
             Textarea::make('special_categories_exception')
                 ->label(__('dpia_record.special_categories_additional'))

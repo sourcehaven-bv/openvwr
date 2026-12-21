@@ -11,10 +11,10 @@ use App\Jobs\TransferExportJob;
 use App\Transfer\Export\RelatedItemCollector;
 use App\Transfer\ModelGraph;
 use App\Transfer\TransferEntityType;
+use Filament\Actions\BulkAction;
 use Filament\Forms\Components\CheckboxList;
-use Filament\Forms\Components\Placeholder;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
-use Filament\Tables\Actions\BulkAction;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Webmozart\Assert\Assert;
@@ -39,13 +39,13 @@ class TransferExportBulkAction extends BulkAction
             ->modalHeading(__('transfer.export_modal_heading'))
             ->modalDescription(__('transfer.export_modal_description'))
             ->modalSubmitActionLabel(__('transfer.export_submit'))
-            ->form(static function (Collection $records): array {
+            ->schema(static function (Collection $records): array {
                 $groups = app(RelatedItemCollector::class)->collect($records);
 
                 $schema = [
-                    Placeholder::make('summary')
+                    TextEntry::make('summary')
                         ->label('')
-                        ->content(__('transfer.export_summary', ['count' => $records->count()])),
+                        ->state(__('transfer.export_summary', ['count' => $records->count()])),
                 ];
 
                 foreach ($groups as $relationName => $group) {
